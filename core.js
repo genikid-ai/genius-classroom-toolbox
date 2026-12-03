@@ -80,15 +80,30 @@
     listeners[event].push(fn);
   }
 
-  /* ==================== 16:9 舞台自動縮放 ==================== */
+  /* ==================== 16:9 舞台自動縮放（相容 65 吋大屏非全螢幕） ==================== */
   function fitStage() {
+    const viewport = document.getElementById("viewport");
     const stage = document.getElementById("stage");
-    if (!stage) return;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const scale = Math.min(vw / 1280, vh / 720);
-    stage.style.transform = `scale(${scale})`;
-    const isExact = Math.abs(vw / vh - 16 / 9) < 0.02 || !!document.fullscreenElement;
+    if (!stage || !viewport) return;
+    const vv = window.visualViewport;
+    const vw = Math.min(
+      window.innerWidth || 1280,
+      document.documentElement.clientWidth || 1280,
+      vv ? vv.width : 99999
+    );
+    const vh = Math.min(
+      window.innerHeight || 720,
+      document.documentElement.clientHeight || 720,
+      vv ? vv.height : 99999
+    );
+    viewport.style.width = `${vw}px`;
+    viewport.style.height = `${vh}px`;
+
+    const isFs = !!document.fullscreenElement;
+    const safePad = isFs ? 0 : 12;
+    const scale = Math.min((vw - safePad) / 1280, (vh - safePad) / 720);
+    stage.style.transform = `scale(${Math.max(0.2, scale)})`;
+    const isExact = isFs || Math.abs(vw / vh - 16 / 9) < 0.015;
     stage.classList.toggle("is-exact-fit", isExact);
   }
 
@@ -301,8 +316,15 @@
   /* ==================== 初始化綁定 ==================== */
   function initCore() {
     fitStage();
+    setTimeout(fitStage, 150);
     window.addEventListener("resize", fitStage);
-    document.addEventListener("fullscreenchange", fitStage);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", fitStage);
+    }
+    document.addEventListener("fullscreenchange", () => {
+      fitStage();
+      setTimeout(fitStage, 120);
+    });
 
     updateClock();
     setInterval(updateClock, 10000);
