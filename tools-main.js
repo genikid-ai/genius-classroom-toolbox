@@ -13,15 +13,13 @@
     ];
 
     const DEFAULT_THEMES = [
-      { id: "helper", name: "🧹 小幫手", items: ["擦桌子", "發點心", "收玩具", "排椅子", "關電燈", "澆花小幫手"] },
-      { id: "corner", name: "🎨 學習區", items: ["積木區", "美勞區", "益智區", "語文區", "扮演區", "科學探索區"] },
-      { id: "reward", name: "🎁 小獎勵", items: ["貼紙一張", "蓋小印章", "選故事書", "當小排頭", "愛的抱抱", "全班掌聲"] },
-      { id: "action", name: "🐸 動一動", items: ["學青蛙跳3下", "學大象走路", "原地轉3圈", "拍手5下", "學小鳥飛", "金雞獨立5秒"] }
+      { id: "reward", name: "🎁 小獎勵", items: ["貼紙一張", "蓋小印章", "選故事書", "當小排頭", "愛的抱抱", "全班掌聲"] }
     ];
 
     const st = window.Toolbox.state;
-    if (!Array.isArray(st.wheelThemes) || st.wheelThemes.length === 0) {
+    if (!st.wheelThemesV3 || !Array.isArray(st.wheelThemes) || st.wheelThemes.length === 0) {
       st.wheelThemes = DEFAULT_THEMES.map((t) => ({ id: t.id, name: t.name, items: [...t.items] }));
+      st.wheelThemesV3 = true;
       window.Toolbox.saveState();
     }
 
@@ -214,10 +212,24 @@
         row.className = "wheel-item-row";
         row.innerHTML = `
           <span class="wheel-color-dot" style="background:${SLICE_COLORS[idx % SLICE_COLORS.length]}"></span>
-          <span class="wheel-item-text">${window.Toolbox.escapeHtml(txt)}</span>
+          <input class="wheel-item-input" type="text" maxlength="24" value="${window.Toolbox.escapeHtml(txt)}" data-edit-idx="${idx}" title="點擊直接修改選項內容" />
           <button class="wheel-item-del" type="button" data-idx="${idx}" title="移除">✕</button>
         `;
         listEl.appendChild(row);
+      });
+
+      listEl.querySelectorAll(".wheel-item-input").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          if (spinning) return;
+          const idx = Number(e.target.dataset.editIdx);
+          const oldVal = activeItems[idx];
+          const newVal = e.target.value;
+          activeItems[idx] = newVal;
+          const allIdx = allItems.indexOf(oldVal);
+          if (allIdx !== -1) allItems[allIdx] = newVal;
+          syncThemeToStorage();
+          drawWheel();
+        });
       });
 
       listEl.querySelectorAll(".wheel-item-del").forEach((btn) => {
