@@ -40,7 +40,7 @@
       activeGroups: [],
       teamScores: [0, 0, 0, 0, 0, 0, 0, 0],
       wheelThemes: null,
-      voteThemes: null,
+      voteOptions: null,
       timerActivities: null
     };
   }
@@ -178,13 +178,20 @@
     el.setAttribute("aria-hidden", "true");
   }
 
-  function showCelebrate(badge, mainText, subText) {
-    document.getElementById("celebrate-badge").textContent = badge;
-    document.getElementById("celebrate-main").textContent = mainText;
-    document.getElementById("celebrate-sub").textContent = subText;
+  function showCelebrate(badge, mainText, subText, options = {}) {
+    const card = document.querySelector("#modal-celebrate .modal-celebrate-card");
+    const minimal = !!options.minimal;
+    if (card) card.classList.toggle("is-minimal", minimal);
+    document.getElementById("celebrate-badge").textContent = badge || "";
+    document.getElementById("celebrate-main").textContent = mainText || "";
+    document.getElementById("celebrate-sub").textContent = subText || "";
+    const closeBtn = document.getElementById("btn-celebrate-close");
+    if (closeBtn) closeBtn.textContent = minimal ? "知道了" : "好棒！知道了 👏";
     openModal("modal-celebrate");
-    launchConfetti(110);
-    window.SoundFX.fanfare();
+    if (!minimal) {
+      launchConfetti(110);
+      window.SoundFX.fanfare();
+    }
   }
 
   /* ==================== 導覽切換 ==================== */
