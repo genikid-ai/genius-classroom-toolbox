@@ -143,7 +143,7 @@
               <div class="card-emoji">🔢</div>
               <div class="card-body">
                 <h3>數概念教具</h3>
-                <p>認識時鐘、分合加減、規律排序、臺灣硬幣、十格陣與比大小</p>
+                <p>認識時鐘、分合加減、規律排序、硬幣、十格陣與比大小</p>
               </div>
               <span class="card-badge">6合1教具</span>
             </button>
@@ -163,7 +163,7 @@
         <section id="view-spinner" class="tool-view" aria-label="幸運轉盤">
           <div class="split-layout spinner-layout">
             <div class="panel wheel-stage-panel">
-              <div class="wheel-theme-banner" id="wheel-current-theme-banner">🎡 目前主題：🧹 小幫手</div>
+              <div class="wheel-theme-banner" id="wheel-current-theme-banner">🎡 目前主題：🎁 小獎勵</div>
               <div class="wheel-wrapper">
                 <div class="wheel-pointer" id="wheel-pointer" aria-hidden="true">▼</div>
                 <canvas id="wheel-canvas" width="510" height="510"></canvas>
@@ -427,7 +427,7 @@
                 <button class="seg-btn active" data-math-tab="clock" type="button">🕐 認識時鐘</button>
                 <button class="seg-btn" data-math-tab="split" type="button">🧺 分合與加減</button>
                 <button class="seg-btn" data-math-tab="pattern" type="button">🧩 規律排序</button>
-                <button class="seg-btn" data-math-tab="coins" type="button">🪙 臺灣硬幣</button>
+                <button class="seg-btn" data-math-tab="coins" type="button">🪙 硬幣</button>
                 <button class="seg-btn" data-math-tab="tenframe" type="button">🔟 十格陣</button>
                 <button class="seg-btn" data-math-tab="compare" type="button">⚖️ 比大小</button>
               </div>
@@ -481,7 +481,7 @@
                     </div>
                     <div class="clock-btn-grid" style="margin-top:8px;">
                       <button id="btn-clock-rand" class="btn-primary btn-amber" type="button">🎲 隨機時間</button>
-                      <button id="btn-clock-toggle-digital" class="btn-soft" type="button">👁️ 隱藏電子時間</button>
+                      <button id="btn-clock-toggle-digital" class="btn-soft active-toggle" type="button">👁️ 顯示電子時間</button>
                     </div>
                     <p class="math-guide-txt">💡 紅色短針代表「幾點」，藍色長針代表「幾分」喔！</p>
                   </div>
@@ -515,7 +515,7 @@
                   <button class="chip-btn" data-split-emoji="🐻" type="button">🐻</button>
                 </div>
                 <div class="math-tool-right">
-                  <button id="btn-split-hide-num" class="btn-soft" type="button">👁️ 隱藏答案</button>
+                  <button id="btn-split-hide-num" class="btn-soft active-toggle" type="button">👁️ 顯示答案</button>
                   <button id="btn-split-random" class="btn-primary btn-amber" type="button">🎲 隨機出題</button>
                   <button id="btn-split-clear" class="btn-soft" type="button">↺ 清空</button>
                 </div>
@@ -559,7 +559,13 @@
                   <button class="seg-btn active" data-pat-type="abab" type="button">ABAB 規律</button>
                   <button class="seg-btn" data-pat-type="aab" type="button">AAB 規律</button>
                   <button class="seg-btn" data-pat-type="abc" type="button">ABC 規律</button>
-                  <button class="seg-btn" data-pat-type="num" type="button">1~10 數字順序</button>
+                  <button class="seg-btn" data-pat-type="num" type="button">數字順序</button>
+                </div>
+                <div class="pat-range-box" id="pattern-num-range" style="display:none;">
+                  <span class="seg-label">數字範圍：從</span>
+                  <input id="input-pat-min" class="pat-range-input" type="number" min="0" max="94" value="1" />
+                  <span class="seg-label">到</span>
+                  <input id="input-pat-max" class="pat-range-input" type="number" min="6" max="99" value="10" />
                 </div>
                 <button id="btn-pattern-next" class="btn-primary btn-mint" type="button">🎲 換下一題</button>
               </div>
@@ -579,7 +585,7 @@
                   <button class="seg-btn" data-coin-mode="shop" type="button">🛒 小小買東西挑戰</button>
                 </div>
                 <div class="math-tool-right">
-                  <button id="btn-coin-hide" class="btn-soft" type="button">👁️ 隱藏金額</button>
+                  <button id="btn-coin-hide" class="btn-soft active-toggle" type="button">👁️ 顯示金額</button>
                   <button id="btn-coin-check" class="btn-primary btn-mint" type="button" style="display:none;">✅ 結帳檢查</button>
                   <button id="btn-coin-next-shop" class="btn-primary btn-amber" type="button" style="display:none;">➡️ 換個商品</button>
                   <button id="btn-coin-clear" class="btn-soft" type="button">↺ 清空盤子</button>
@@ -589,17 +595,18 @@
               <div class="coin-shop-banner" id="coin-shop-banner" style="display:none;"></div>
 
               <div class="coin-tray-panel">
-                <div class="coin-tray-header" id="coin-total-display">目前金額：0 元（共 0 枚）</div>
+                <div class="coin-tray-header" id="coin-total-display">目前金額：？ 元</div>
                 <div class="coin-tray" id="coin-tray"></div>
               </div>
 
               <div class="coin-bank-bar">
-                <span class="seg-label">點選臺灣硬幣加入盤子：</span>
+                <span class="seg-label">點選硬幣加入盤子：</span>
                 <button class="tw-coin coin-1 bank-coin" data-add-coin="1" type="button"><span class="coin-num">1</span><small>元</small></button>
                 <button class="tw-coin coin-5 bank-coin" data-add-coin="5" type="button"><span class="coin-num">5</span><small>元</small></button>
                 <button class="tw-coin coin-10 bank-coin" data-add-coin="10" type="button"><span class="coin-num">10</span><small>元</small></button>
                 <button class="tw-coin coin-50 bank-coin" data-add-coin="50" type="button"><span class="coin-num">50</span><small>元</small></button>
               </div>
+              <div class="coin-center-feedback" id="coin-center-feedback" aria-live="polite"></div>
             </div>
 
             <!-- 數概念 5：十格陣點數 -->
@@ -614,14 +621,14 @@
                   <button class="seg-btn" data-tf-color="blue" type="button">🔵 藍點</button>
                 </div>
                 <div class="math-tool-right">
-                  <button id="btn-tf-hide" class="btn-soft" type="button">👁️ 隱藏總數</button>
+                  <button id="btn-tf-hide" class="btn-soft active-toggle" type="button">👁️ 顯示總數</button>
                   <button id="btn-tf-random" class="btn-primary btn-amber" type="button">🎲 隨機點數</button>
                   <button id="btn-tf-clear" class="btn-soft" type="button">↺ 清空</button>
                 </div>
               </div>
 
               <div class="tenframe-stage">
-                <div class="tenframe-count-banner" id="tenframe-count-display">目前數量：5 個</div>
+                <div class="tenframe-count-banner" id="tenframe-count-display">❓ 總數隱藏中（一起點數看看！）</div>
                 <div class="tenframe-boards-wrap" id="tenframe-boards-wrap"></div>
                 <div class="math-guide-txt">💡 直接點擊空格放入或拿走圓點，可搭配紅／藍雙色教導「湊十」概念喔！</div>
               </div>
@@ -635,7 +642,7 @@
                   <button class="seg-btn active" data-cmp-max="10" type="button">1~10 以內</button>
                 </div>
                 <div class="math-tool-right">
-                  <button id="btn-cmp-toggle-num" class="btn-soft" type="button">👁️ 隱藏數字</button>
+                  <button id="btn-cmp-toggle-num" class="btn-soft active-toggle" type="button">👁️ 顯示數字</button>
                   <button id="btn-cmp-next" class="btn-primary btn-mint" type="button">🎲 隨機出題</button>
                 </div>
               </div>
