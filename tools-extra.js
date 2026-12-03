@@ -1,136 +1,51 @@
 /* ==========================================================================
-   tools-extra.js — 工具 5~8：快樂投票、音量紅綠燈、星星集點板、趣味大骰子
+   tools-extra.js — 快樂投票（精簡純文字心情預設）、星星集點板、趣味大骰子
    ========================================================================== */
 (function () {
   /* ========================================================================
-     工具 5：快樂投票 (預設隱藏票數、支援新增與修改自訂主題)
+     工具 5：快樂投票 (移除主題與圖示、預設隱藏票數、預設心情四項)
      ======================================================================== */
   function initVoting() {
     const BAR_COLORS = ["#FF6B6B", "#FFB830", "#2EC4B6", "#4EA8DE", "#8B6FF0", "#FF8C5A"];
-    const DEFAULT_VOTE_THEMES = [
-      {
-        id: "story",
-        topic: "今天故事時間想聽哪一本？",
-        options: [
-          { emoji: "🐷", title: "三隻小豬", votes: 0 },
-          { emoji: "🧣", title: "小紅帽", votes: 0 },
-          { emoji: "🐛", title: "好餓毛毛蟲", votes: 0 },
-          { emoji: "🐰", title: "猜猜我有多愛你", votes: 0 }
-        ]
-      },
-      {
-        id: "song",
-        topic: "律動時間想跳哪一首歌？",
-        options: [
-          { emoji: "⭐", title: "小星星", votes: 0 },
-          { emoji: "🐯", title: "兩隻老虎", votes: 0 },
-          { emoji: "🦋", title: "蝴蝶飛呀飛", votes: 0 },
-          { emoji: "🚜", title: "王老先生有塊地", votes: 0 }
-        ]
-      },
-      {
-        id: "mood",
-        topic: "小朋友，今天的心情如何呢？",
-        options: [
-          { emoji: "😄", title: "超級開心", votes: 0 },
-          { emoji: "😊", title: "平靜舒服", votes: 0 },
-          { emoji: "😴", title: "有點想睡", votes: 0 },
-          { emoji: "🤗", title: "想要抱抱", votes: 0 }
-        ]
-      },
-      {
-        id: "snack",
-        topic: "最喜歡的點心是哪一樣？",
-        options: [
-          { emoji: "🍎", title: "脆脆蘋果", votes: 0 },
-          { emoji: "🍌", title: "香甜香蕉", votes: 0 },
-          { emoji: "🍪", title: "奶油餅乾", votes: 0 },
-          { emoji: "🥛", title: "鮮奶牛奶", votes: 0 }
-        ]
-      },
-      {
-        id: "yesno",
-        topic: "這個提議大家贊成嗎？",
-        options: [
-          { emoji: "👍", title: "我贊成！", votes: 0 },
-          { emoji: "🤔", title: "再想想看", votes: 0 }
-        ]
-      }
+    const DEFAULT_MOOD_OPTIONS = [
+      { title: "超級開心", votes: 0 },
+      { title: "平靜舒服", votes: 0 },
+      { title: "有點想睡", votes: 0 },
+      { title: "想要抱抱", votes: 0 }
     ];
 
     const st = window.Toolbox.state;
-    if (!Array.isArray(st.voteThemes) || st.voteThemes.length === 0) {
-      st.voteThemes = DEFAULT_VOTE_THEMES.map((t) => ({
-        id: t.id,
-        topic: t.topic,
-        options: t.options.map((o) => ({ ...o }))
-      }));
+    if (!Array.isArray(st.voteOptions) || st.voteOptions.length < 2) {
+      st.voteOptions = DEFAULT_MOOD_OPTIONS.map((o) => ({ ...o }));
       window.Toolbox.saveState();
     }
 
-    let currentTopicId = st.voteThemes[0].id;
     let blindMode = true; // 預設先隱藏票數
     let crowned = false;
     let draftOptions = [];
 
-    const topicInput = document.getElementById("input-vote-topic");
-    const chipsWrap = document.getElementById("vote-theme-chips");
     const boardEl = document.getElementById("vote-board");
     const totalEl = document.getElementById("vote-total-text");
     const btnBlind = document.getElementById("btn-vote-blind");
-    const btnNewTopic = document.getElementById("btn-vote-new-topic");
-    const btnDelTopic = document.getElementById("btn-vote-del-topic");
-
-    function getCurrentTopic() {
-      return st.voteThemes.find((t) => t.id === currentTopicId) || st.voteThemes[0];
-    }
 
     function syncBlindButton() {
       btnBlind.classList.toggle("active-toggle", blindMode);
       btnBlind.textContent = blindMode ? "👁️ 顯示票數" : "👁️ 隱藏票數";
     }
 
-    function renderThemeChips() {
-      chipsWrap.innerHTML = "";
-      st.voteThemes.forEach((theme) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = `chip-btn ${theme.id === currentTopicId ? "active" : ""}`;
-        const shortLabel = theme.topic.length > 10 ? theme.topic.slice(0, 10) + "…" : theme.topic;
-        chip.textContent = shortLabel || "未命名主題";
-        chip.title = theme.topic;
-        chip.addEventListener("click", () => {
-          currentTopicId = theme.id;
-          crowned = false;
-          blindMode = true;
-          syncBlindButton();
-          topicInput.value = theme.topic;
-          window.SoundFX.click();
-          renderThemeChips();
-          renderBoard();
-        });
-        chipsWrap.appendChild(chip);
-      });
-      btnDelTopic.disabled = st.voteThemes.length <= 1;
-    }
-
     function renderBoard() {
-      const cur = getCurrentTopic();
-      const options = cur.options;
-      if (document.activeElement !== topicInput) {
-        topicInput.value = cur.topic;
-      }
-
-      const total = options.reduce((sum, o) => sum + o.votes, 0);
-      const maxVotes = Math.max(0, ...options.map((o) => o.votes));
+      const options = st.voteOptions;
+      const total = options.reduce((sum, o) => sum + (o.votes || 0), 0);
+      const maxVotes = Math.max(0, ...options.map((o) => o.votes || 0));
       totalEl.textContent = blindMode ? `總投票數：${total} 票（票數隱藏中）` : `總投票數：${total} 票`;
 
       boardEl.innerHTML = "";
       options.forEach((opt, idx) => {
         const color = BAR_COLORS[idx % BAR_COLORS.length];
-        const pct = total > 0 ? Math.round((opt.votes / total) * 100) : 0;
-        const barHeight = blindMode ? 12 : maxVotes > 0 ? Math.max(10, Math.round((opt.votes / maxVotes) * 100)) : 8;
-        const isWinner = crowned && !blindMode && maxVotes > 0 && opt.votes === maxVotes;
+        const votes = opt.votes || 0;
+        const pct = total > 0 ? Math.round((votes / total) * 100) : 0;
+        const barHeight = blindMode ? 12 : maxVotes > 0 ? Math.max(10, Math.round((votes / maxVotes) * 100)) : 8;
+        const isWinner = crowned && !blindMode && maxVotes > 0 && votes === maxVotes;
 
         const card = document.createElement("div");
         card.className = `vote-card ${isWinner ? "is-winner" : ""}`;
@@ -138,7 +53,7 @@
           ${isWinner ? '<div class="vote-crown">👑</div>' : ""}
           <div class="vote-bar-area">
             <div class="vote-num-badge">
-              ${blindMode ? "？" : opt.votes}
+              ${blindMode ? "？" : votes}
               ${!blindMode ? `<span class="vote-pct">${pct}%</span>` : ""}
             </div>
             <div class="vote-bar-track">
@@ -146,8 +61,7 @@
             </div>
           </div>
           <div class="vote-label-area">
-            <div class="vote-opt-emoji">${window.Toolbox.escapeHtml(opt.emoji)}</div>
-            <div class="vote-opt-title">${window.Toolbox.escapeHtml(opt.title)}</div>
+            <div class="vote-opt-title vote-opt-title-lg">${window.Toolbox.escapeHtml(opt.title)}</div>
           </div>
           <div class="vote-tap-row">
             <button class="vote-plus-btn" style="background:${color}" data-vote-add="${idx}" type="button">＋1 票</button>
@@ -160,7 +74,7 @@
       boardEl.querySelectorAll("[data-vote-add]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           const i = Number(e.currentTarget.dataset.voteAdd);
-          cur.options[i].votes++;
+          st.voteOptions[i].votes = (st.voteOptions[i].votes || 0) + 1;
           crowned = false;
           window.Toolbox.saveState();
           window.SoundFX.vote();
@@ -171,8 +85,8 @@
       boardEl.querySelectorAll("[data-vote-sub]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           const i = Number(e.currentTarget.dataset.voteSub);
-          if (cur.options[i].votes > 0) {
-            cur.options[i].votes--;
+          if ((st.voteOptions[i].votes || 0) > 0) {
+            st.voteOptions[i].votes--;
             crowned = false;
             window.Toolbox.saveState();
             window.SoundFX.click();
@@ -182,56 +96,6 @@
       });
     }
 
-    // 修改目前投票主題名稱
-    topicInput.addEventListener("input", () => {
-      const cur = getCurrentTopic();
-      cur.topic = topicInput.value.trim() || "未命名投票主題";
-      window.Toolbox.saveState();
-      renderThemeChips();
-    });
-
-    // 新增投票主題
-    btnNewTopic.addEventListener("click", () => {
-      const newTopic = {
-        id: "vote_" + Date.now(),
-        topic: `自訂投票主題 ${st.voteThemes.length + 1}`,
-        options: [
-          { emoji: "🌟", title: "選項 1", votes: 0 },
-          { emoji: "🌈", title: "選項 2", votes: 0 },
-          { emoji: "🎈", title: "選項 3", votes: 0 }
-        ]
-      };
-      st.voteThemes.push(newTopic);
-      currentTopicId = newTopic.id;
-      crowned = false;
-      blindMode = true;
-      window.Toolbox.saveState();
-      syncBlindButton();
-      renderThemeChips();
-      renderBoard();
-      window.SoundFX.pop();
-      window.Toolbox.showToast("已新增投票主題！可直接修改名稱與選項");
-      topicInput.focus();
-      topicInput.select();
-    });
-
-    // 刪除目前投票主題
-    btnDelTopic.addEventListener("click", () => {
-      if (st.voteThemes.length <= 1) return;
-      const idx = st.voteThemes.findIndex((t) => t.id === currentTopicId);
-      if (idx === -1) return;
-      st.voteThemes.splice(idx, 1);
-      currentTopicId = st.voteThemes[Math.max(0, idx - 1)].id;
-      crowned = false;
-      blindMode = true;
-      window.Toolbox.saveState();
-      syncBlindButton();
-      renderThemeChips();
-      renderBoard();
-      window.SoundFX.click();
-      window.Toolbox.showToast("已刪除該投票主題");
-    });
-
     btnBlind.addEventListener("click", () => {
       blindMode = !blindMode;
       syncBlindButton();
@@ -240,8 +104,8 @@
     });
 
     document.getElementById("btn-vote-crown").addEventListener("click", () => {
-      const options = getCurrentTopic().options;
-      const total = options.reduce((sum, o) => sum + o.votes, 0);
+      const options = st.voteOptions;
+      const total = options.reduce((sum, o) => sum + (o.votes || 0), 0);
       if (total === 0) {
         window.Toolbox.showToast("還沒有小朋友投票喔！");
         return;
@@ -251,15 +115,14 @@
       crowned = true;
       renderBoard();
 
-      const maxVotes = Math.max(...options.map((o) => o.votes));
-      const winners = options.filter((o) => o.votes === maxVotes);
-      const winText = winners.map((w) => `${w.emoji} ${w.title}`).join(" & ");
-      window.Toolbox.showCelebrate("👑 人氣最高票揭曉！", winText, `獲得 ${maxVotes} 票！大家拍拍手 👏`);
+      const maxVotes = Math.max(...options.map((o) => o.votes || 0));
+      const winners = options.filter((o) => (o.votes || 0) === maxVotes);
+      const winText = winners.map((w) => w.title).join(" & ");
+      window.Toolbox.showCelebrate("👑 最高票揭曉！", winText, `獲得 ${maxVotes} 票！大家拍拍手 👏`);
     });
 
     document.getElementById("btn-vote-reset").addEventListener("click", () => {
-      const cur = getCurrentTopic();
-      cur.options.forEach((o) => (o.votes = 0));
+      st.voteOptions.forEach((o) => (o.votes = 0));
       crowned = false;
       window.Toolbox.saveState();
       window.SoundFX.click();
@@ -267,37 +130,20 @@
       window.Toolbox.showToast("票數已歸零");
     });
 
-    let activeVoteEmojiIdx = 0;
-
     function renderEditModal() {
       const list = document.getElementById("vote-edit-list");
-      const pickerGrid = document.getElementById("vote-emoji-picker");
-      const targetLbl = document.getElementById("vote-picker-target-lbl");
-      if (activeVoteEmojiIdx >= draftOptions.length) {
-        activeVoteEmojiIdx = Math.max(0, draftOptions.length - 1);
-      }
-
       list.innerHTML = "";
       draftOptions.forEach((opt, idx) => {
         const row = document.createElement("div");
         row.className = "vote-edit-row";
         row.innerHTML = `
-          <button class="emoji-row-btn ${idx === activeVoteEmojiIdx ? "is-active" : ""}" type="button" data-eidx="${idx}" title="點擊選擇圖案">
-            <span>${window.Toolbox.escapeHtml(opt.emoji)}</span><span class="emoji-caret">▾</span>
-          </button>
-          <input class="text-input" type="text" maxlength="16" value="${window.Toolbox.escapeHtml(opt.title)}" data-tidx="${idx}" placeholder="選項名稱" />
+          <span class="roster-num-tag">${idx + 1}</span>
+          <input class="text-input" type="text" maxlength="16" value="${window.Toolbox.escapeHtml(opt.title)}" data-tidx="${idx}" placeholder="輸入選項文字" />
           <button class="wheel-item-del" type="button" data-didx="${idx}" ${draftOptions.length <= 2 ? "disabled" : ""}>✕</button>
         `;
         list.appendChild(row);
       });
 
-      list.querySelectorAll("[data-eidx]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          activeVoteEmojiIdx = Number(e.currentTarget.dataset.eidx);
-          window.SoundFX.click();
-          renderEditModal();
-        });
-      });
       list.querySelectorAll("[data-tidx]").forEach((inp) => {
         inp.addEventListener("input", (e) => {
           draftOptions[Number(e.target.dataset.tidx)].title = e.target.value;
@@ -311,29 +157,10 @@
           renderEditModal();
         });
       });
-
-      const activeOpt = draftOptions[activeVoteEmojiIdx];
-      targetLbl.textContent = `目前設定：第 ${activeVoteEmojiIdx + 1} 項（${activeOpt?.title || "選項"}）`;
-
-      pickerGrid.innerHTML = "";
-      window.Toolbox.PRESET_ICONS.forEach((icon) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = `emoji-pick-btn ${activeOpt && activeOpt.emoji === icon ? "is-current" : ""}`;
-        b.textContent = icon;
-        b.addEventListener("click", () => {
-          if (!draftOptions[activeVoteEmojiIdx]) return;
-          draftOptions[activeVoteEmojiIdx].emoji = icon;
-          window.SoundFX.pop();
-          renderEditModal();
-        });
-        pickerGrid.appendChild(b);
-      });
     }
 
     document.getElementById("btn-vote-edit").addEventListener("click", () => {
-      draftOptions = getCurrentTopic().options.map((o) => ({ ...o }));
-      activeVoteEmojiIdx = 0;
+      draftOptions = st.voteOptions.map((o) => ({ title: o.title, votes: o.votes || 0 }));
       renderEditModal();
       window.Toolbox.openModal("modal-vote-edit");
     });
@@ -343,17 +170,13 @@
         window.Toolbox.showToast("最多可設定 6 個投票選項喔");
         return;
       }
-      const emojis = ["🌈", "🎈", "🍓", "🧸", "🎨", "🎵"];
-      draftOptions.push({ emoji: emojis[draftOptions.length % emojis.length], title: `選項 ${draftOptions.length + 1}`, votes: 0 });
-      activeVoteEmojiIdx = draftOptions.length - 1;
+      draftOptions.push({ title: `選項 ${draftOptions.length + 1}`, votes: 0 });
       window.SoundFX.click();
       renderEditModal();
     });
 
     document.getElementById("btn-vote-save-edit").addEventListener("click", () => {
-      const cur = getCurrentTopic();
-      cur.options = draftOptions.map((o, idx) => ({
-        emoji: o.emoji.trim() || "⭐",
+      st.voteOptions = draftOptions.map((o, idx) => ({
         title: o.title.trim() || `選項 ${idx + 1}`,
         votes: o.votes || 0
       }));
@@ -365,151 +188,7 @@
     });
 
     syncBlindButton();
-    renderThemeChips();
     renderBoard();
-  }
-
-  /* ========================================================================
-     工具 6：音量紅綠燈 (老師手動三段模式 ＋ 擬真動態波形)
-     ======================================================================== */
-  function initNoiseMeter() {
-    const LEVELS = {
-      green: {
-        emoji: "🌿",
-        headline: "輕聲細語・好棒喔！",
-        desc: "現在的聲音像微風一樣溫柔，大家都能專心聽故事～",
-        badge: "🌿 溫柔微風",
-        waveHint: "平穩柔和波動中",
-        minH: 14,
-        amp: 20,
-        speed: 2.2,
-        gradient: "linear-gradient(180deg, #6EE798 0%, #2EB85C 100%)"
-      },
-      yellow: {
-        emoji: "🐝",
-        headline: "小小聲討論時間",
-        desc: "像小蜜蜂一樣嗡嗡嗡，只有隔壁的小朋友聽得到喔！",
-        badge: "🐝 輕快討論",
-        waveHint: "適中活潑跳動中",
-        minH: 28,
-        amp: 36,
-        speed: 4.5,
-        gradient: "linear-gradient(180deg, #FFE066 0%, #F5A623 100%)"
-      },
-      red: {
-        emoji: "🤫",
-        headline: "聲音太大囉！深呼吸～",
-        desc: "小耳朵有點累了，我們一起數一二三，回到好聲音吧！",
-        badge: "📢 音量過高",
-        waveHint: "強烈高波警示中！",
-        minH: 48,
-        amp: 48,
-        speed: 8.2,
-        gradient: "linear-gradient(180deg, #FF9494 0%, #E84545 100%)"
-      }
-    };
-
-    let currentLevel = "green";
-    let waveRaf = null;
-    let phase = 0;
-
-    const panelEl = document.querySelector(".noise-light-panel");
-    const emojiEl = document.getElementById("noise-emoji");
-    const headlineEl = document.getElementById("noise-headline");
-    const descEl = document.getElementById("noise-desc");
-    const barsWrap = document.getElementById("noise-meter-bars");
-    const dbText = document.getElementById("noise-db-text");
-    const waveHint = document.getElementById("noise-wave-hint");
-
-    // 建立 20 條流暢動態音量條，各自帶不同頻率偏移讓波形自然生動
-    const BAR_COUNT = 20;
-    const bars = [];
-    const barSeeds = [];
-    for (let i = 0; i < BAR_COUNT; i++) {
-      const b = document.createElement("div");
-      b.className = "meter-bar";
-      barsWrap.appendChild(b);
-      bars.push(b);
-      barSeeds.push({
-        freq1: 0.55 + (i % 5) * 0.19,
-        freq2: 1.15 + ((i * 3) % 7) * 0.14,
-        offset: i * 0.48
-      });
-    }
-
-    function renderWaveFrame() {
-      const cfg = LEVELS[currentLevel];
-      phase += 0.016 * cfg.speed;
-
-      for (let i = 0; i < BAR_COUNT; i++) {
-        const s = barSeeds[i];
-        // 中間略高、兩側漸低的山丘包絡線
-        const envelope = 0.58 + 0.42 * Math.sin((i / (BAR_COUNT - 1)) * Math.PI);
-        const w1 = Math.sin(phase * s.freq1 + s.offset);
-        const w2 = Math.sin(phase * s.freq2 - s.offset * 0.7) * 0.55;
-        const w3 = Math.cos(phase * 1.8 + i * 0.85) * 0.3;
-        const norm = (w1 + w2 + w3 + 1.85) / 3.7; // 約落在 0 ~ 1
-        const heightPct = Math.max(10, Math.min(98, cfg.minH + norm * cfg.amp * envelope));
-        bars[i].style.height = `${heightPct.toFixed(1)}%`;
-      }
-
-      if (window.Toolbox.getCurrentTool() === "noise") {
-        waveRaf = requestAnimationFrame(renderWaveFrame);
-      } else {
-        waveRaf = null;
-      }
-    }
-
-    function ensureWaveRunning() {
-      if (!waveRaf && window.Toolbox.getCurrentTool() === "noise") {
-        waveRaf = requestAnimationFrame(renderWaveFrame);
-      }
-    }
-
-    function setLevel(level) {
-      currentLevel = level;
-      panelEl.classList.remove("state-green", "state-yellow", "state-red");
-      panelEl.classList.add(`state-${level}`);
-
-      ["red", "yellow", "green"].forEach((lv) => {
-        document.getElementById(`bulb-${lv}`).classList.toggle("active", lv === level);
-      });
-      document.querySelectorAll(".noise-quick-btn").forEach((btn) => {
-        btn.classList.toggle("active-level", btn.dataset.level === level);
-      });
-
-      const info = LEVELS[level];
-      emojiEl.textContent = info.emoji;
-      headlineEl.textContent = info.headline;
-      descEl.textContent = info.desc;
-      dbText.textContent = info.badge;
-      waveHint.textContent = info.waveHint;
-
-      bars.forEach((bar) => {
-        bar.style.background = info.gradient;
-      });
-      ensureWaveRunning();
-    }
-
-    document.querySelectorAll("[data-level]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const lv = btn.dataset.level;
-        if (lv === "red") window.SoundFX.softAlert();
-        else window.SoundFX.pop();
-        setLevel(lv);
-      });
-    });
-
-    window.Toolbox.on("toolChange", (toolId) => {
-      if (toolId === "noise") {
-        ensureWaveRunning();
-      } else if (waveRaf) {
-        cancelAnimationFrame(waveRaf);
-        waveRaf = null;
-      }
-    });
-
-    setLevel("green");
   }
 
   /* ========================================================================
@@ -734,7 +413,7 @@
     window.Toolbox.on("openStarTeams", showTeamsTab);
 
     renderJar();
-    showTeamsTab(); // 預設先顯示分組集點
+    showTeamsTab();
   }
 
   /* ========================================================================
@@ -949,7 +628,6 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     initVoting();
-    initNoiseMeter();
     initStarRewards();
     initDice();
   });
