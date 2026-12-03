@@ -37,7 +37,7 @@
     let clockMode = "draw"; // 'draw' | 'hands' | 'quiz'
     let hour = 3;
     let minute = 0;
-    let showDigital = true;
+    let showDigital = false;
     let quizHalfHour = false;
     let quizAnswer = { h: 3, m: 0 };
     let penColor = "#E84545";
@@ -207,6 +207,11 @@
       ctrlHands.style.display = nextMode === "hands" ? "flex" : "none";
       ctrlQuiz.style.display = nextMode === "quiz" ? "flex" : "none";
       if (nextMode !== "draw") clearDrawing();
+      if (nextMode === "hands") {
+        showDigital = false;
+        btnToggleDig.classList.add("active-toggle");
+        btnToggleDig.textContent = "👁️ 顯示電子時間";
+      }
       if (nextMode === "quiz") {
         generateClockQuiz();
       } else {
@@ -272,6 +277,7 @@
 
     btnToggleDig.addEventListener("click", () => {
       showDigital = !showDigital;
+      btnToggleDig.classList.toggle("active-toggle", !showDigital);
       btnToggleDig.textContent = showDigital ? "👁️ 隱藏電子時間" : "👁️ 顯示電子時間";
       window.SoundFX.click();
       renderHands();
@@ -301,9 +307,9 @@
   function initMathSplit() {
     let splitMode = "bond"; // 'bond' | 'add' | 'sub'
     let itemEmoji = "🍎";
-    let leftCount = 3;
-    let rightCount = 2;
-    let hideResult = false;
+    let leftCount = 0;
+    let rightCount = 0;
+    let hideResult = true;
     let dragFromSide = null;
     let ghostEl = null;
 
@@ -404,11 +410,10 @@
       rightBadge.textContent = hideResult ? "？" : `${rightCount} 個`;
 
       if (splitMode === "bond") {
-        const tStr = hideResult ? "？" : total;
         const lStr = hideResult ? "？" : leftCount;
         const rStr = hideResult ? "？" : rightCount;
         formulaBox.innerHTML = `
-          <span class="bond-pill bond-total">${tStr}</span>
+          <span class="bond-pill bond-total">${total}</span>
           <span class="bond-op">可以分成</span>
           <span class="bond-pill bond-part">${lStr}</span>
           <span class="bond-op">和</span>
@@ -440,6 +445,11 @@
         document.querySelectorAll("[data-split-mode]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         splitMode = btn.dataset.splitMode;
+        leftCount = 0;
+        rightCount = 0;
+        hideResult = true;
+        btnHideNum.classList.add("active-toggle");
+        btnHideNum.textContent = "👁️ 顯示答案";
         window.SoundFX.click();
         renderSplit();
       });
@@ -519,27 +529,50 @@
     ];
 
     let patType = "abab";
+    let numMin = 1;
+    let numMax = 10;
     let answerVal = "";
     let solved = false;
 
     const seqRow = document.getElementById("pattern-seq-row");
     const optsRow = document.getElementById("pattern-options-row");
     const msgEl = document.getElementById("pattern-feedback");
+    const rangeBox = document.getElementById("pattern-num-range");
+    const minInp = document.getElementById("input-pat-min");
+    const maxInp = document.getElementById("input-pat-max");
+
+    function syncNumRange() {
+      let lo = parseInt(minInp.value, 10);
+      let hi = parseInt(maxInp.value, 10);
+      if (isNaN(lo)) lo = 1;
+      if (isNaN(hi)) hi = 10;
+      lo = Math.max(0, Math.min(94, lo));
+      hi = Math.max(lo + 5, Math.min(99, hi));
+      numMin = lo;
+      numMax = hi;
+      minInp.value = lo;
+      maxInp.value = hi;
+    }
 
     function buildQuestion() {
       solved = false;
+      rangeBox.style.display = patType === "num" ? "inline-flex" : "none";
       let items = [];
       let choices = [];
 
       if (patType === "num") {
-        const start = 1 + Math.floor(Math.random() * 5); // 1..5 -> 6 items up to 10
+        const maxStart = Math.max(numMin, numMax - 5);
+        const start = numMin + Math.floor(Math.random() * (maxStart - numMin + 1));
         const full = Array.from({ length: 6 }, (_, i) => String(start + i));
-        const blankIdx = 2 + Math.floor(Math.random() * 4);
+        const blankIdx = 1 + Math.floor(Math.random() * 5);
         answerVal = full[blankIdx];
         items = full.map((v, i) => (i === blankIdx ? "?" : v));
         choices = [answerVal];
-        while (choices.length < 3) {
-          const cand = String(1 + Math.floor(Math.random() * 10));
+        const span = Math.max(6, numMax - numMin + 1);
+        let guard = 0;
+        while (choices.length < 3 && guard < 60) {
+          guard++;
+          const cand = String(numMin + Math.floor(Math.random() * span));
           if (!choices.includes(cand)) choices.push(cand);
         }
       } else {
@@ -608,7 +641,19 @@
       });
     });
 
+    minInp.addEventListener("change", () => {
+      syncNumRange();
+      window.SoundFX.click();
+      buildQuestion();
+    });
+    maxInp.addEventListener("change", () => {
+      syncNumRange();
+      window.SoundFX.click();
+      buildQuestion();
+    });
+
     document.getElementById("btn-pattern-next").addEventListener("click", () => {
+      if (patType === "num") syncNumRange();
       window.SoundFX.pop();
       buildQuestion();
     });
@@ -635,7 +680,7 @@
 
     let coinMode = "free"; // 'free' | 'shop'
     let trayCoins = []; // e.g., [10, 5, 1]
-    let hideTotal = false;
+    let hideTotal = true;
     let currentGoods = SHOP_ITEMS[2];
 
     const trayEl = document.getElementById("coin-tray");
@@ -644,6 +689,23 @@
     const btnCheck = document.getElementById("btn-coin-check");
     const btnNextShop = document.getElementById("btn-coin-next-shop");
     const btnHideTotal = document.getElementById("btn-coin-hide");
+    const centerFeedback = document.getElementById("coin-center-feedback");
+    let feedbackTimer = null;
+
+    function showCoinCenterMsg(text, isCorrect) {
+      clearTimeout(feedbackTimer);
+      centerFeedback.textContent = text;
+      centerFeedback.classList.remove("is-wrong", "is-correct", "show");
+      centerFeedback.classList.add(isCorrect ? "is-correct" : "is-wrong", "show");
+      feedbackTimer = setTimeout(() => {
+        centerFeedback.classList.remove("show");
+      }, 2400);
+    }
+
+    centerFeedback.addEventListener("click", () => {
+      clearTimeout(feedbackTimer);
+      centerFeedback.classList.remove("show");
+    });
 
     function sumTray() {
       return trayCoins.reduce((acc, v) => acc + v, 0);
@@ -673,7 +735,7 @@
 
       trayEl.innerHTML = "";
       if (trayCoins.length === 0) {
-        trayEl.innerHTML = `<div class="tray-empty-hint">👆 點擊下方臺灣硬幣放入盤子（點盤內硬幣可取出）</div>`;
+        trayEl.innerHTML = `<div class="tray-empty-hint">👆 點擊下方硬幣放入盤子（點盤內硬幣可取出）</div>`;
         return;
       }
 
@@ -745,13 +807,13 @@
       if (sum === currentGoods.price) {
         window.SoundFX.fanfare();
         window.Toolbox.launchConfetti(80);
-        window.Toolbox.showToast(`🎉 剛好 ${sum} 元！成功買到 ${currentGoods.emoji} ${currentGoods.name}！`);
+        showCoinCenterMsg(`🎉 剛好 ${sum} 元！\n成功買到 ${currentGoods.emoji} ${currentGoods.name}！`, true);
       } else if (sum < currentGoods.price) {
         window.SoundFX.softAlert();
-        window.Toolbox.showToast(`還差 ${currentGoods.price - sum} 元喔，再加一點硬幣試試看！`);
+        showCoinCenterMsg(`💡 還差 ${currentGoods.price - sum} 元喔！\n再多放一點硬幣試試看～`, false);
       } else {
         window.SoundFX.softAlert();
-        window.Toolbox.showToast(`多了 ${sum - currentGoods.price} 元喔，點盤內硬幣可以拿起來！`);
+        showCoinCenterMsg(`💡 多了 ${sum - currentGoods.price} 元喔！\n點盤子裡的硬幣可以拿起來～`, false);
       }
     });
 
@@ -770,7 +832,7 @@
     let maxCells = 10; // 10 or 20
     let activeColor = "red"; // 'red' | 'blue'
     let cells = Array(20).fill(null); // null | 'red' | 'blue'
-    let hideCount = false;
+    let hideCount = true;
 
     const wrapEl = document.getElementById("tenframe-boards-wrap");
     const countEl = document.getElementById("tenframe-count-display");
@@ -861,8 +923,7 @@
       renderTenFrame();
     });
 
-    // 預設放 5 顆紅點方便馬上示範
-    for (let i = 0; i < 5; i++) cells[i] = "red";
+    // 預設清空並隱藏總數，讓老師自由出題
     renderTenFrame();
   }
 
@@ -876,7 +937,7 @@
     let rightN = 3;
     let icon = "🍓";
     let pickedOp = "";
-    let showNums = true;
+    let showNums = false;
 
     const leftGrid = document.getElementById("cmp-items-left");
     const rightGrid = document.getElementById("cmp-items-right");
