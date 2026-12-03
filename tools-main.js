@@ -1160,9 +1160,7 @@
             remainingSec = 0;
             stopTimer();
             window.SoundFX.alarm(alarmKind);
-            window.Toolbox.launchConfetti(100);
-            const act = st.timerActivities[currentActIdx] || { icon: "⏰", name: "活動" };
-            window.Toolbox.showCelebrate("⏰ 時間到囉！", `${act.icon} ${act.name}`, "小朋友完成得真棒，給自己拍拍手 👏");
+            window.Toolbox.showCelebrate("", "時間到囉", "", { minimal: true });
           } else {
             renderTimer();
           }
