@@ -40,7 +40,7 @@
           <button class="nav-pill" data-tool="stars" type="button"><span>⭐</span>集點</button>
           <button class="nav-pill" data-tool="timer" type="button"><span>⏱️</span>計時</button>
           <button class="nav-pill" data-tool="vote" type="button"><span>📊</span>投票</button>
-          <button class="nav-pill" data-tool="noise" type="button"><span>🚦</span>音量</button>
+          <button class="nav-pill" data-tool="math" type="button"><span>🔢</span>數概念</button>
           <button class="nav-pill" data-tool="dice" type="button"><span>🎲</span>骰子</button>
         </nav>
 
@@ -134,18 +134,18 @@
               <div class="card-emoji">📊</div>
               <div class="card-body">
                 <h3>快樂投票</h3>
-                <p>可新增與修改投票主題，預設隱藏票數，觸控投票後揭曉人氣王</p>
+                <p>預設隱藏票數、可自訂選項文字，讓孩子觸控投票再揭曉結果</p>
               </div>
               <span class="card-badge">觸控投票</span>
             </button>
 
-            <button class="tool-card card-green" data-open-tool="noise" type="button">
-              <div class="card-emoji">🚦</div>
+            <button class="tool-card card-green" data-open-tool="math" type="button">
+              <div class="card-emoji">🔢</div>
               <div class="card-body">
-                <h3>音量紅綠燈</h3>
-                <p>老師一鍵切換三段音量燈號與動態波形，溫柔引導教室好聲音</p>
+                <h3>數概念教具</h3>
+                <p>認識時鐘、分合加減、規律排序、臺灣硬幣、十格陣與比大小</p>
               </div>
-              <span class="card-badge">安靜幫手</span>
+              <span class="card-badge">6合1教具</span>
             </button>
 
             <button class="tool-card card-peach" data-open-tool="dice" type="button">
@@ -397,16 +397,12 @@
         <!-- ========== 工具 5：快樂投票 ========== -->
         <section id="view-vote" class="tool-view" aria-label="快樂投票">
           <div class="panel full-panel vote-panel">
-            <div class="vote-header">
+            <div class="vote-header vote-header-simple">
               <div class="vote-title-group">
                 <span class="vote-icon">📊</span>
-                <input id="input-vote-topic" class="vote-topic-input" type="text" value="今天故事時間想聽哪一本？" maxlength="32"
-                  placeholder="輸入或修改投票主題..." />
+                <h2 class="vote-simple-heading">快樂投票</h2>
               </div>
               <div class="vote-actions">
-                <button id="btn-vote-new-topic" class="btn-mini btn-mint-mini" type="button">＋新增主題</button>
-                <button id="btn-vote-del-topic" class="btn-mini btn-danger-mini" type="button"
-                  title="刪除此主題">🗑️</button>
                 <button id="btn-vote-blind" class="btn-soft active-toggle" type="button">👁️ 顯示票數</button>
                 <button id="btn-vote-edit" class="btn-soft" type="button">✏️ 編輯選項</button>
                 <button id="btn-vote-crown" class="btn-primary btn-amber" type="button">👑 揭曉結果</button>
@@ -414,73 +410,269 @@
               </div>
             </div>
 
-            <div class="vote-theme-bar">
-              <span class="seg-label">主題列表：</span>
-              <div class="vote-theme-chips" id="vote-theme-chips"></div>
-            </div>
-
             <div class="vote-board" id="vote-board"></div>
 
             <div class="vote-footer">
               <span id="vote-total-text">總投票數：0 票（票數隱藏中）</span>
-              <span>👆 請小朋友直接點擊喜歡的卡片投下一票喔！（點「顯示票數」或「揭曉結果」即可公布）</span>
+              <span>👆 請小朋友直接點擊喜歡的選項投下一票！（點「顯示票數」或「揭曉結果」即可公布）</span>
             </div>
           </div>
         </section>
 
-        <!-- ========== 工具 6：音量紅綠燈 ========== -->
-        <section id="view-noise" class="tool-view" aria-label="音量紅綠燈">
-          <div class="split-layout noise-layout">
-            <div class="panel noise-light-panel">
-              <div class="traffic-housing">
-                <button class="light-bulb bulb-red" id="bulb-red" data-level="red" type="button"
-                  aria-label="紅燈太大聲"></button>
-                <button class="light-bulb bulb-yellow" id="bulb-yellow" data-level="yellow" type="button"
-                  aria-label="黃燈小小聲"></button>
-                <button class="light-bulb bulb-green active" id="bulb-green" data-level="green" type="button"
-                  aria-label="綠燈好聲音"></button>
-              </div>
-              <div class="noise-status-display" id="noise-status-display">
-                <div class="noise-emoji" id="noise-emoji">🌿</div>
-                <h2 id="noise-headline">輕聲細語・好棒喔！</h2>
-                <p id="noise-desc">現在的聲音就像微風一樣溫柔，大家都能專心聽故事～</p>
+        <!-- ========== 工具 6：🔢 數概念（6 合 1 教具） ========== -->
+        <section id="view-math" class="tool-view" aria-label="數概念教具">
+          <div class="panel full-panel math-panel">
+            <div class="math-tabbar">
+              <div class="segmented-group math-seg-tabs">
+                <button class="seg-btn active" data-math-tab="clock" type="button">🕐 認識時鐘</button>
+                <button class="seg-btn" data-math-tab="split" type="button">🧺 分合與加減</button>
+                <button class="seg-btn" data-math-tab="pattern" type="button">🧩 規律排序</button>
+                <button class="seg-btn" data-math-tab="coins" type="button">🪙 臺灣硬幣</button>
+                <button class="seg-btn" data-math-tab="tenframe" type="button">🔟 十格陣</button>
+                <button class="seg-btn" data-math-tab="compare" type="button">⚖️ 比大小</button>
               </div>
             </div>
 
-            <div class="panel side-panel noise-control-panel">
-              <div class="panel-header">
-                <h2>🚦 教室好聲音控制</h2>
-                <span class="pill-count" id="noise-db-text">🌿 溫柔微風</span>
-              </div>
-
-              <div class="noise-meter-box">
-                <div class="section-mini-title">
-                  <span>動態音量波形</span>
-                  <span id="noise-wave-hint">平穩柔和波動中</span>
+            <!-- 數概念 1：認識時鐘 -->
+            <div class="math-subview active" id="math-sub-clock">
+              <div class="math-clock-layout">
+                <div class="clock-canvas-panel">
+                  <div class="clock-face-wrap">
+                    <svg id="math-clock-svg" class="math-clock-svg" viewBox="0 0 340 340">
+                      <circle cx="170" cy="170" r="158" fill="#FFFDF7" stroke="#F0B85A" stroke-width="12" />
+                      <g id="clock-marks-group"></g>
+                      <line id="clock-hour-hand" x1="170" y1="170" x2="170" y2="94" stroke="#E84545" stroke-width="11" stroke-linecap="round" />
+                      <line id="clock-min-hand" x1="170" y1="170" x2="170" y2="56" stroke="#2B7EB5" stroke-width="7" stroke-linecap="round" />
+                      <circle cx="170" cy="170" r="11" fill="#3B2B1E" />
+                    </svg>
+                    <canvas id="math-clock-canvas" class="math-clock-canvas" width="340" height="340"></canvas>
+                  </div>
+                  <div class="clock-digital-readout" id="clock-digital-readout">✏️ 空白時鐘（直接手繪指針）</div>
                 </div>
-                <div class="meter-bars" id="noise-meter-bars"></div>
-              </div>
 
-              <div class="section-mini-title" style="margin-top:4px;">點選切換教室音量模式</div>
-              <div class="noise-quick-cards">
-                <button class="noise-quick-btn nq-green active-level" data-level="green" type="button">
-                  <span>🟢</span>
-                  <div><strong>綠燈・安靜閱讀</strong><small>說話像微風一樣輕柔</small></div>
-                </button>
-                <button class="noise-quick-btn nq-yellow" data-level="yellow" type="button">
-                  <span>🟡</span>
-                  <div><strong>黃燈・小組討論</strong><small>只有隔壁同學聽得到</small></div>
-                </button>
-                <button class="noise-quick-btn nq-red" data-level="red" type="button">
-                  <span>🔴</span>
-                  <div><strong>紅燈・聲音太大囉</strong><small>深呼吸，一起回到好聲音</small></div>
-                </button>
-              </div>
+                <div class="clock-control-panel">
+                  <div class="section-mini-title">選擇時鐘教學模式</div>
+                  <div class="preset-chips">
+                    <button class="chip-btn active" data-clock-mode="draw" type="button">✏️ 自由繪製</button>
+                    <button class="chip-btn" data-clock-mode="hands" type="button">👆 撥針教學</button>
+                    <button class="chip-btn" data-clock-mode="quiz" type="button">🎯 認時間挑戰</button>
+                  </div>
 
-              <div class="side-footer-note">
-                <span>💡 也可以直接點擊左側的紅、黃、綠大燈泡快速切換喔！</span>
+                  <!-- 模式 A：手繪 -->
+                  <div class="clock-ctrl-box" id="clock-ctrl-draw">
+                    <p class="math-guide-txt">老師可直接在左側空白時鐘上，用觸控筆或滑鼠畫出短針（時針）和長針（分針）！</p>
+                    <div class="pen-color-row">
+                      <span class="seg-label">畫筆顏色：</span>
+                      <button class="pen-swatch active" data-pen-color="#E84545" style="background:#E84545" type="button" title="紅色（時針）"></button>
+                      <button class="pen-swatch" data-pen-color="#2B7EB5" style="background:#2B7EB5" type="button" title="藍色（分針）"></button>
+                      <button class="pen-swatch" data-pen-color="#3B2B1E" style="background:#3B2B1E" type="button" title="深棕色"></button>
+                      <button class="pen-swatch" data-pen-color="#2EB85C" style="background:#2EB85C" type="button" title="綠色"></button>
+                    </div>
+                    <button id="btn-clock-clear-draw" class="btn-soft btn-lg" type="button">🧹 清除筆跡</button>
+                  </div>
+
+                  <!-- 模式 B：撥針 -->
+                  <div class="clock-ctrl-box" id="clock-ctrl-hands" style="display:none;">
+                    <div class="clock-btn-grid">
+                      <button id="btn-clock-h-minus" class="btn-soft" type="button">⏪ －1小時</button>
+                      <button id="btn-clock-h-plus" class="btn-primary btn-coral" type="button">⏩ ＋1小時</button>
+                      <button id="btn-clock-m-30" class="btn-primary btn-sky" type="button">＋30分（半點）</button>
+                      <button id="btn-clock-m-5" class="btn-soft" type="button">＋5分鐘</button>
+                    </div>
+                    <div class="clock-btn-grid" style="margin-top:8px;">
+                      <button id="btn-clock-rand" class="btn-primary btn-amber" type="button">🎲 隨機時間</button>
+                      <button id="btn-clock-toggle-digital" class="btn-soft" type="button">👁️ 隱藏電子時間</button>
+                    </div>
+                    <p class="math-guide-txt">💡 紅色短針代表「幾點」，藍色長針代表「幾分」喔！</p>
+                  </div>
+
+                  <!-- 模式 C：認時間選擇題 -->
+                  <div class="clock-ctrl-box" id="clock-ctrl-quiz" style="display:none;">
+                    <div class="segmented-group" style="align-self:flex-start;">
+                      <button class="seg-btn active" data-clock-level="hour" type="button">只考整點</button>
+                      <button class="seg-btn" data-clock-level="half" type="button">整點 ＋ 半點</button>
+                    </div>
+                    <div class="math-prompt-banner" id="clock-quiz-prompt">👀 看看左邊的時鐘，現在是幾點呢？</div>
+                    <div class="clock-quiz-options" id="clock-quiz-options"></div>
+                    <button id="btn-clock-next-quiz" class="btn-primary btn-mint" type="button">➡️ 下一題</button>
+                  </div>
+                </div>
               </div>
             </div>
+
+            <!-- 數概念 2：分合與加減 -->
+            <div class="math-subview" id="math-sub-split">
+              <div class="math-sub-toolbar">
+                <div class="segmented-group">
+                  <button class="seg-btn active" data-split-mode="bond" type="button">🔀 分合概念</button>
+                  <button class="seg-btn" data-split-mode="add" type="button">➕ 加法</button>
+                  <button class="seg-btn" data-split-mode="sub" type="button">➖ 減法</button>
+                </div>
+                <div class="preset-chips" style="margin:0;">
+                  <button class="chip-btn active" data-split-emoji="🍎" type="button">🍎</button>
+                  <button class="chip-btn" data-split-emoji="⭐" type="button">⭐</button>
+                  <button class="chip-btn" data-split-emoji="🧱" type="button">🧱</button>
+                  <button class="chip-btn" data-split-emoji="🐻" type="button">🐻</button>
+                </div>
+                <div class="math-tool-right">
+                  <button id="btn-split-hide-num" class="btn-soft" type="button">👁️ 隱藏答案</button>
+                  <button id="btn-split-random" class="btn-primary btn-amber" type="button">🎲 隨機出題</button>
+                  <button id="btn-split-clear" class="btn-soft" type="button">↺ 清空</button>
+                </div>
+              </div>
+
+              <div class="split-formula-bar" id="split-formula-display"></div>
+
+              <div class="split-baskets-row">
+                <div class="split-basket basket-left" id="split-box-left">
+                  <div class="basket-head">
+                    <strong id="split-left-title">🧺 左邊分類框</strong>
+                    <span class="pill-count" id="split-left-count">3 個</span>
+                  </div>
+                  <div class="split-items-grid" id="split-items-left"></div>
+                  <div class="basket-btns">
+                    <button id="btn-split-l-plus" class="btn-primary btn-mint" type="button">＋ 加入</button>
+                    <button id="btn-split-l-minus" class="btn-soft" type="button">－ 減少</button>
+                  </div>
+                </div>
+
+                <div class="split-drag-tip">⇄<small>可拖曳移動</small></div>
+
+                <div class="split-basket basket-right" id="split-box-right">
+                  <div class="basket-head">
+                    <strong id="split-right-title">🧺 右邊分類框</strong>
+                    <span class="pill-count" id="split-right-count">2 個</span>
+                  </div>
+                  <div class="split-items-grid" id="split-items-right"></div>
+                  <div class="basket-btns">
+                    <button id="btn-split-r-plus" class="btn-primary btn-sky" type="button">＋ 加入</button>
+                    <button id="btn-split-r-minus" class="btn-soft" type="button">－ 減少</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 數概念 3：規律排序 -->
+            <div class="math-subview" id="math-sub-pattern">
+              <div class="math-sub-toolbar">
+                <div class="segmented-group">
+                  <button class="seg-btn active" data-pat-type="abab" type="button">ABAB 規律</button>
+                  <button class="seg-btn" data-pat-type="aab" type="button">AAB 規律</button>
+                  <button class="seg-btn" data-pat-type="abc" type="button">ABC 規律</button>
+                  <button class="seg-btn" data-pat-type="num" type="button">1~10 數字順序</button>
+                </div>
+                <button id="btn-pattern-next" class="btn-primary btn-mint" type="button">🎲 換下一題</button>
+              </div>
+
+              <div class="pattern-stage">
+                <div class="pattern-seq-row" id="pattern-seq-row"></div>
+                <div class="math-prompt-banner" id="pattern-feedback">👀 觀察規律，點選下方正確的卡片放進問號裡！</div>
+                <div class="pattern-options-row" id="pattern-options-row"></div>
+              </div>
+            </div>
+
+            <!-- 數概念 4：臺灣硬幣 -->
+            <div class="math-subview" id="math-sub-coins">
+              <div class="math-sub-toolbar">
+                <div class="segmented-group">
+                  <button class="seg-btn active" data-coin-mode="free" type="button">💰 自由湊錢 / 換錢</button>
+                  <button class="seg-btn" data-coin-mode="shop" type="button">🛒 小小買東西挑戰</button>
+                </div>
+                <div class="math-tool-right">
+                  <button id="btn-coin-hide" class="btn-soft" type="button">👁️ 隱藏金額</button>
+                  <button id="btn-coin-check" class="btn-primary btn-mint" type="button" style="display:none;">✅ 結帳檢查</button>
+                  <button id="btn-coin-next-shop" class="btn-primary btn-amber" type="button" style="display:none;">➡️ 換個商品</button>
+                  <button id="btn-coin-clear" class="btn-soft" type="button">↺ 清空盤子</button>
+                </div>
+              </div>
+
+              <div class="coin-shop-banner" id="coin-shop-banner" style="display:none;"></div>
+
+              <div class="coin-tray-panel">
+                <div class="coin-tray-header" id="coin-total-display">目前金額：0 元（共 0 枚）</div>
+                <div class="coin-tray" id="coin-tray"></div>
+              </div>
+
+              <div class="coin-bank-bar">
+                <span class="seg-label">點選臺灣硬幣加入盤子：</span>
+                <button class="tw-coin coin-1 bank-coin" data-add-coin="1" type="button"><span class="coin-num">1</span><small>元</small></button>
+                <button class="tw-coin coin-5 bank-coin" data-add-coin="5" type="button"><span class="coin-num">5</span><small>元</small></button>
+                <button class="tw-coin coin-10 bank-coin" data-add-coin="10" type="button"><span class="coin-num">10</span><small>元</small></button>
+                <button class="tw-coin coin-50 bank-coin" data-add-coin="50" type="button"><span class="coin-num">50</span><small>元</small></button>
+              </div>
+            </div>
+
+            <!-- 數概念 5：十格陣點數 -->
+            <div class="math-subview" id="math-sub-tenframe">
+              <div class="math-sub-toolbar">
+                <div class="segmented-group">
+                  <button class="seg-btn active" data-tf-size="10" type="button">🔟 10 格（1~10）</button>
+                  <button class="seg-btn" data-tf-size="20" type="button">🔟🔟 20 格（1~20）</button>
+                </div>
+                <div class="segmented-group">
+                  <button class="seg-btn active" data-tf-color="red" type="button">🔴 紅點</button>
+                  <button class="seg-btn" data-tf-color="blue" type="button">🔵 藍點</button>
+                </div>
+                <div class="math-tool-right">
+                  <button id="btn-tf-hide" class="btn-soft" type="button">👁️ 隱藏總數</button>
+                  <button id="btn-tf-random" class="btn-primary btn-amber" type="button">🎲 隨機點數</button>
+                  <button id="btn-tf-clear" class="btn-soft" type="button">↺ 清空</button>
+                </div>
+              </div>
+
+              <div class="tenframe-stage">
+                <div class="tenframe-count-banner" id="tenframe-count-display">目前數量：5 個</div>
+                <div class="tenframe-boards-wrap" id="tenframe-boards-wrap"></div>
+                <div class="math-guide-txt">💡 直接點擊空格放入或拿走圓點，可搭配紅／藍雙色教導「湊十」概念喔！</div>
+              </div>
+            </div>
+
+            <!-- 數概念 6：比大小 -->
+            <div class="math-subview" id="math-sub-compare">
+              <div class="math-sub-toolbar">
+                <div class="segmented-group">
+                  <button class="seg-btn" data-cmp-max="5" type="button">1~5 以內</button>
+                  <button class="seg-btn active" data-cmp-max="10" type="button">1~10 以內</button>
+                </div>
+                <div class="math-tool-right">
+                  <button id="btn-cmp-toggle-num" class="btn-soft" type="button">👁️ 隱藏數字</button>
+                  <button id="btn-cmp-next" class="btn-primary btn-mint" type="button">🎲 隨機出題</button>
+                </div>
+              </div>
+
+              <div class="compare-stage">
+                <div class="compare-arena">
+                  <div class="compare-box">
+                    <div class="compare-num-big" id="cmp-num-left">5</div>
+                    <div class="compare-items-grid" id="cmp-items-left"></div>
+                    <div class="compare-adj-row">
+                      <button id="btn-cmp-l-minus" class="btn-soft" type="button">－</button>
+                      <button id="btn-cmp-l-plus" class="btn-soft" type="button">＋</button>
+                    </div>
+                  </div>
+
+                  <div class="compare-center">
+                    <div class="cmp-op-slot" id="cmp-op-slot">？</div>
+                    <div class="cmp-op-btns">
+                      <button class="cmp-op-btn" data-cmp-op=">" type="button"><strong>＞</strong><small>大於</small></button>
+                      <button class="cmp-op-btn" data-cmp-op="=" type="button"><strong>＝</strong><small>等於</small></button>
+                      <button class="cmp-op-btn" data-cmp-op="<" type="button"><strong>＜</strong><small>小於</small></button>
+                    </div>
+                  </div>
+
+                  <div class="compare-box">
+                    <div class="compare-num-big" id="cmp-num-right">3</div>
+                    <div class="compare-items-grid" id="cmp-items-right"></div>
+                    <div class="compare-adj-row">
+                      <button id="btn-cmp-r-minus" class="btn-soft" type="button">－</button>
+                      <button id="btn-cmp-r-plus" class="btn-soft" type="button">＋</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="math-prompt-banner" id="cmp-feedback">🐊 鱷魚嘴巴愛吃比較多的那邊！點選中間正確的符號吧！</div>
+              </div>
+            </div>
+
           </div>
         </section>
 
@@ -614,23 +806,15 @@
 
       <!-- ==================== 彈窗：投票選項編輯 ==================== -->
       <div id="modal-vote-edit" class="modal-backdrop" aria-hidden="true">
-        <div class="modal-card modal-md">
+        <div class="modal-card">
           <div class="modal-header">
             <h3>✏️ 編輯投票選項</h3>
             <button class="modal-close" data-close-modal="modal-vote-edit" type="button">✕</button>
           </div>
           <div class="modal-body">
-            <div class="picker-guide-hint">💡 點選左側圖案按鈕後，即可直接從下方點選預設圖案替換！</div>
             <div id="vote-edit-list" class="vote-edit-list"></div>
             <button id="btn-vote-add-opt" class="btn-soft" type="button" style="margin-top:10px;width:100%;">＋
               新增一個投票選項（最多 6 項）</button>
-            <div class="emoji-picker-box">
-              <div class="section-mini-title">
-                <span>🎨 預設圖案選擇盤</span>
-                <span id="vote-picker-target-lbl">目前選擇：第 1 項</span>
-              </div>
-              <div class="emoji-picker-grid" id="vote-emoji-picker"></div>
-            </div>
           </div>
           <div class="modal-footer">
             <button class="btn-primary btn-violet" id="btn-vote-save-edit" type="button">💾 完成編輯</button>
@@ -671,8 +855,7 @@
           <div class="celebrate-badge" id="celebrate-badge">恭喜抽中</div>
           <div class="celebrate-main" id="celebrate-main">07 號</div>
           <div class="celebrate-sub" id="celebrate-sub">太棒了！大家拍拍手！</div>
-          <button class="btn-primary btn-lg btn-coral" data-close-modal="modal-celebrate" type="button">好棒！知道了
-            👏</button>
+          <button id="btn-celebrate-close" class="btn-primary btn-lg btn-coral" data-close-modal="modal-celebrate" type="button">好棒！知道了 👏</button>
         </div>
       </div>
 
@@ -696,6 +879,7 @@
   <script src="core.js"></script>
   <script src="tools-main.js"></script>
   <script src="tools-extra.js"></script>
+  <script src="tools-math.js"></script>
 </body>
 
 </html>
