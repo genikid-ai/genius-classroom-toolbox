@@ -502,6 +502,7 @@
     let mode = "number";
     let faceValue = 0;
     let rolling = false;
+    let hasRolled = false;
     let promptCursor = 0;
 
     const stageRow = document.getElementById("dice-stage-row");
@@ -555,6 +556,14 @@
       stageRow.innerHTML = "";
 
       const die = document.createElement("div");
+      if (!hasRolled && !isRolling) {
+        die.className = "big-die is-logo-cover";
+        die.innerHTML = `<img class="die-face-logo" src="assets/logo-icon.jpg" alt="GENIUS Logo" />`;
+        die.addEventListener("click", rollDice);
+        stageRow.appendChild(die);
+        return;
+      }
+
       die.className = `big-die ${isRolling ? "rolling" : ""}`;
 
       if (mode === "color") {
@@ -588,6 +597,7 @@
     function rollDice() {
       if (rolling) return;
       rolling = true;
+      hasRolled = true;
       btnRoll.disabled = true;
       bannerEl.textContent = "🎲 骰子滾動中⋯⋯";
       window.SoundFX.diceRattle();
@@ -615,6 +625,7 @@
         document.querySelectorAll("#dice-mode-chips .chip-btn").forEach((c) => c.classList.remove("active"));
         chip.classList.add("active");
         mode = chip.dataset.diceMode;
+        hasRolled = false;
         faceValue = randomIndexForMode();
         window.SoundFX.click();
         renderDice(false);
