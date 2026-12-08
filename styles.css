@@ -2630,6 +2630,18 @@ html, body {
 }
 .pip.is-red { background: #E84545; }
 
+.big-die.is-logo-cover {
+  background: #FFFFFF;
+}
+
+.die-face-logo {
+  width: 198px;
+  height: 198px;
+  object-fit: contain;
+  border-radius: 20px;
+  pointer-events: none;
+}
+
 .die-face-emoji { font-size: 108px; line-height: 1.05; }
 .die-face-label { margin-top: 8px; font-size: 30px; font-weight: 900; color: var(--ink); }
 
