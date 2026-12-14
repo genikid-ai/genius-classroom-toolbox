@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GENIUS教室工具箱・統計管理後台</title>
+  <link rel="icon" type="image/jpeg" href="assets/logo-icon.jpg" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <!-- ==================== 登入驗證畫面 ==================== -->
+  <main id="login-view" class="login-page">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="assets/logo-icon.jpg" alt="GENIUS Logo" class="login-logo" />
+        <div>
+          <h1>GENIUS教室工具箱</h1>
+          <p>使用數據管理後台（僅限授權管理者）</p>
+        </div>
+      </div>
+
+      <div id="config-warning" class="alert-box" style="display:none;">
+        <strong>尚未設定 Google Apps Script 網址</strong>
+        <p>請依 <code>gas/部署步驟說明.md</code> 部署後，將 Web App 網址填入 <code>analytics-config.js</code>；或點下方「預覽示範儀表板」先查看後台畫面。</p>
+      </div>
+
+      <form id="login-form" class="login-form">
+        <label class="form-field">
+          <span>管理者密碼（由 Google Apps Script 後端驗證）</span>
+          <input id="input-admin-pwd" type="password" placeholder="請輸入後台管理密碼..." autocomplete="current-password" required />
+        </label>
+        <div id="login-error" class="error-text" role="alert"></div>
+        <button id="btn-login-submit" class="btn-primary" type="submit">🔐 驗證並進入後台</button>
+      </form>
+
+      <div class="login-divider"><span>或</span></div>
+
+      <button id="btn-demo-mode" class="btn-outline" type="button">👀 預覽示範儀表板（體驗介面效果）</button>
+
+      <div class="login-footer">© 傑尼爾教育文化事業集團 版權所有</div>
+    </div>
+  </main>
+
+  <!-- ==================== 統計儀表板主畫面 ==================== -->
+  <div id="dashboard-view" class="dashboard-shell" style="display:none;">
+    <header class="admin-topbar">
+      <div class="admin-brand">
+        <img src="assets/logo-icon.jpg" alt="GENIUS" class="admin-logo" />
+        <div>
+          <strong>GENIUS教室工具箱・統計後台</strong>
+          <small id="data-source-badge">🟢 已連線至 Google 試算表</small>
+        </div>
+      </div>
+
+      <div class="admin-top-actions">
+        <span class="updated-time" id="last-updated-text">更新時間：--</span>
+        <button id="btn-export-csv" class="btn-soft" type="button">📥 匯出 CSV</button>
+        <button id="btn-refresh" class="btn-primary btn-sm" type="button">🔄 重新整理</button>
+        <button id="btn-logout" class="btn-soft" type="button">🚪 登出</button>
+      </div>
+    </header>
+
+    <div class="admin-container">
+      <!-- 日期篩選列 -->
+      <section class="filter-bar">
+        <div class="filter-presets" id="date-preset-btns">
+          <button class="chip-btn active" data-range="all" type="button">全部期間</button>
+          <button class="chip-btn" data-range="today" type="button">今日</button>
+          <button class="chip-btn" data-range="7d" type="button">近 7 天</button>
+          <button class="chip-btn" data-range="30d" type="button">近 30 天</button>
+        </div>
+        <div class="filter-custom">
+          <label>起：<input id="input-start-date" type="date" /></label>
+          <label>迄：<input id="input-end-date" type="date" /></label>
+          <button id="btn-apply-date" class="btn-soft" type="button">套用區間</button>
+        </div>
+      </section>
+
+      <!-- KPI 指標卡 -->
+      <section class="kpi-grid">
+        <div class="kpi-card kpi-coral">
+          <div class="kpi-icon">🚪</div>
+          <div class="kpi-body">
+            <span class="kpi-label">總進站次數</span>
+            <strong class="kpi-value" id="kpi-visits">0</strong>
+            <small class="kpi-sub" id="kpi-sessions">獨立工作階段：0</small>
+          </div>
+        </div>
+        <div class="kpi-card kpi-sky">
+          <div class="kpi-icon">🧰</div>
+          <div class="kpi-body">
+            <span class="kpi-label">8 大工具開啟次數</span>
+            <strong class="kpi-value" id="kpi-tool-opens">0</strong>
+            <small class="kpi-sub">含各工具點選切換統計</small>
+          </div>
+        </div>
+        <div class="kpi-card kpi-mint">
+          <div class="kpi-icon">⚡</div>
+          <div class="kpi-body">
+            <span class="kpi-label">課堂實際互動次數</span>
+            <strong class="kpi-value" id="kpi-actions">0</strong>
+            <small class="kpi-sub">轉盤、抽籤、計時、集點、答題等</small>
+          </div>
+        </div>
+        <div class="kpi-card kpi-amber">
+          <div class="kpi-icon">🏆</div>
+          <div class="kpi-body">
+            <span class="kpi-label">最受歡迎工具</span>
+            <strong class="kpi-value kpi-value-sm" id="kpi-top-tool">--</strong>
+            <small class="kpi-sub" id="kpi-top-tool-share">佔比 --%</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- 圖表列 1：8 大工具比例 + 數概念 6 子教具比例 -->
+      <section class="charts-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2>📊 8 大主工具使用比例</h2>
+            <span class="card-pill" id="tools-total-pill">共 0 次</span>
+          </div>
+          <div class="donut-layout">
+            <div class="donut-wrap" id="tools-donut-wrap"></div>
+            <div class="bar-list" id="tools-bar-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>🔢 數概念 6 子教具使用佔比</h2>
+            <span class="card-pill" id="math-total-pill">共 0 次</span>
+          </div>
+          <div class="bar-list" id="math-bar-list"></div>
+        </div>
+      </section>
+
+      <!-- 圖表列 2：每日趨勢 + 實際互動排行 -->
+      <section class="charts-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2>📈 每日進站與互動趨勢</h2>
+            <div class="trend-legend">
+              <span><i class="lg-dot lg-visits"></i>進站次數</span>
+              <span><i class="lg-dot lg-actions"></i>課堂互動</span>
+            </div>
+          </div>
+          <div class="trend-chart-wrap" id="daily-trend-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>⚡ 課堂實際互動次數排行</h2>
+            <span class="card-pill" id="actions-total-pill">共 0 次</span>
+          </div>
+          <div class="bar-list" id="actions-bar-list"></div>
+        </div>
+      </section>
+
+      <!-- 裝置分佈 + 最近使用紀錄 -->
+      <section class="card">
+        <div class="card-head">
+          <h2>🖥️ 使用裝置分佈與最新紀錄（最近 60 筆）</h2>
+          <div class="device-pills" id="device-pills"></div>
+        </div>
+        <div class="table-wrap">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>時間</th>
+                <th>事件類型</th>
+                <th>工具 / 項目</th>
+                <th>裝置</th>
+              </tr>
+            </thead>
+            <tbody id="recent-log-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <footer class="admin-footer">© 傑尼爾教育文化事業集團 版權所有</footer>
+  </div>
+
+  <script src="analytics-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
