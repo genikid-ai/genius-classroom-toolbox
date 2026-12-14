@@ -21,21 +21,17 @@
 
       <div id="config-warning" class="alert-box" style="display:none;">
         <strong>尚未設定 Google Apps Script 網址</strong>
-        <p>請依 <code>gas/部署步驟說明.md</code> 部署後，將 Web App 網址填入 <code>analytics-config.js</code>；或點下方「預覽示範儀表板」先查看後台畫面。</p>
+        <p>請先於 <code>analytics-config.js</code> 填入已部署的 Google Apps Script 網頁應用程式網址。</p>
       </div>
 
       <form id="login-form" class="login-form">
         <label class="form-field">
-          <span>管理者密碼（由 Google Apps Script 後端驗證）</span>
+          <span>管理者密碼</span>
           <input id="input-admin-pwd" type="password" placeholder="請輸入後台管理密碼..." autocomplete="current-password" required />
         </label>
         <div id="login-error" class="error-text" role="alert"></div>
         <button id="btn-login-submit" class="btn-primary" type="submit">🔐 驗證並進入後台</button>
       </form>
-
-      <div class="login-divider"><span>或</span></div>
-
-      <button id="btn-demo-mode" class="btn-outline" type="button">👀 預覽示範儀表板（體驗介面效果）</button>
 
       <div class="login-footer">© 傑尼爾教育文化事業集團 版權所有</div>
     </div>
