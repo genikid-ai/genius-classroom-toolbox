@@ -49,7 +49,6 @@
 
   const PWD_SESSION_KEY = "genius_admin_pwd_session_v1";
   let currentPassword = "";
-  let isDemoMode = false;
   let lastData = null;
 
   const loginView = document.getElementById("login-view");
@@ -77,51 +76,6 @@
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   }
 
-  /* ==================== 示範資料產生器（未設定 GAS 時預覽用） ==================== */
-  function buildDemoData() {
-    const today = new Date();
-    const daily = [];
-    for (let i = 6; i >= 0; i--) {
-      const d = new Date(today);
-      d.setDate(d.getDate() - i);
-      daily.push({
-        date: formatDateYMD(d),
-        visits: 18 + ((i * 7) % 15),
-        toolOpens: 45 + ((i * 11) % 30),
-        actions: 92 + ((i * 19) % 55)
-      });
-    }
-    return {
-      ok: true,
-      generatedAt: formatDateYMD(today) + " 示範資料",
-      summary: { totalVisits: 164, totalToolOpens: 412, totalActions: 836, uniqueSessions: 148 },
-      tools: { spinner: 86, seat: 74, group: 58, stars: 64, timer: 52, vote: 26, math: 34, dice: 18 },
-      mathTabs: { clock: 22, split: 18, pattern: 14, coins: 16, tenframe: 12, compare: 10 },
-      actions: {
-        stars_add: 218,
-        spinner_spin: 134,
-        seat_draw: 118,
-        dice_roll: 84,
-        timer_toggle: 62,
-        vote_cast: 58,
-        attention_bell: 49,
-        group_shuffle: 36,
-        math_coins_use: 28,
-        math_clock_use: 25,
-        math_split_use: 24
-      },
-      devices: { "互動大屏/高解析螢幕": 112, "電腦螢幕": 41, "平板": 11 },
-      daily,
-      recent: [
-        { date: formatDateYMD(today), time: "10:25:14", eventType: "action", tool: "stars", detail: "stars_add", device: "互動大屏/高解析螢幕" },
-        { date: formatDateYMD(today), time: "10:22:08", eventType: "math_tab", tool: "math", detail: "coins", device: "互動大屏/高解析螢幕" },
-        { date: formatDateYMD(today), time: "10:18:45", eventType: "action", tool: "spinner", detail: "spinner_spin", device: "互動大屏/高解析螢幕" },
-        { date: formatDateYMD(today), time: "09:50:12", eventType: "tool_open", tool: "group", detail: "", device: "電腦螢幕" },
-        { date: formatDateYMD(today), time: "09:30:02", eventType: "visit", tool: "home", detail: "enter", device: "互動大屏/高解析螢幕" }
-      ]
-    };
-  }
-
   /* ==================== 後端 API 呼叫 ==================== */
   async function callBackend(payload) {
     const endpoint = getEndpoint();
@@ -139,13 +93,6 @@
   }
 
   async function loadDashboard() {
-    if (isDemoMode) {
-      lastData = buildDemoData();
-      sourceBadge.textContent = "🧪 示範資料預覽模式（尚未連接試算表）";
-      renderDashboard(lastData);
-      return;
-    }
-
     const btnRef = document.getElementById("btn-refresh");
     btnRef.disabled = true;
     btnRef.textContent = "⏳ 讀取中...";
@@ -407,7 +354,7 @@
       const pwd = pwdInput.value.trim();
       if (!pwd) return;
       if (!getEndpoint()) {
-        loginError.textContent = "請先於 analytics-config.js 填入 Google Apps Script 網址，或按下方預覽示範模式。";
+        loginError.textContent = "請先於 analytics-config.js 填入 Google Apps Script 網址。";
         return;
       }
 
@@ -416,7 +363,6 @@
       try {
         await callBackend({ op: "verify", password: pwd });
         currentPassword = pwd;
-        isDemoMode = false;
         try { sessionStorage.setItem(PWD_SESSION_KEY, pwd); } catch (_) {}
         enterDashboard();
       } catch (err) {
@@ -427,14 +373,8 @@
       }
     });
 
-    document.getElementById("btn-demo-mode").addEventListener("click", () => {
-      isDemoMode = true;
-      enterDashboard();
-    });
-
     document.getElementById("btn-logout").addEventListener("click", () => {
       currentPassword = "";
-      isDemoMode = false;
       try { sessionStorage.removeItem(PWD_SESSION_KEY); } catch (_) {}
       pwdInput.value = "";
       dashView.style.display = "none";
