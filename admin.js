@@ -274,18 +274,11 @@
     document.getElementById("actions-total-pill").textContent = `共 ${actionTotal} 次`;
     renderBarList(document.getElementById("actions-bar-list"), actionEntries, actionTotal);
 
-    // 裝置分佈
-    const devWrap = document.getElementById("device-pills");
-    const devKeys = Object.keys(data.devices || {});
-    devWrap.innerHTML = devKeys.length
-      ? devKeys.map((k) => `<span class="dev-pill">${escapeHtml(k)}：${data.devices[k]} 次</span>`).join("")
-      : `<span class="dev-pill">尚無裝置資料</span>`;
-
     // 最近明細
     const tbody = document.getElementById("recent-log-tbody");
     const recent = data.recent || [];
     if (!recent.length) {
-      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#8E755F;">此期間尚無使用紀錄</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:#8E755F;">此期間尚無使用紀錄</td></tr>`;
     } else {
       tbody.innerHTML = recent
         .map((r) => {
@@ -301,7 +294,6 @@
               <td>${escapeHtml(r.time)}</td>
               <td><span class="evt-badge evt-${escapeHtml(r.eventType)}">${escapeHtml(typeLabel)}</span></td>
               <td>${escapeHtml(itemLabel)}</td>
-              <td>${escapeHtml(r.device)}</td>
             </tr>
           `;
         })
