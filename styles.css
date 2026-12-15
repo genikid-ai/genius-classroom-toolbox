@@ -2911,3 +2911,280 @@ html, body {
 ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); border-radius: 8px; }
 ::-webkit-scrollbar-thumb { background: #D8C4AA; border-radius: 8px; }
 ::-webkit-scrollbar-thumb:hover { background: #C2A889; }
+
+/* ==========================================================================
+   手機自動偵測 RWD 響應式直向捲動模式 (body.is-mobile-mode)
+   不影響 65 吋大屏與電腦 16:9 固定舞台
+   ========================================================================== */
+html:has(body.is-mobile-mode),
+body.is-mobile-mode {
+  height: auto;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body.is-mobile-mode .viewport {
+  position: static;
+  width: 100%;
+  height: auto;
+  min-height: 100dvh;
+  display: block;
+  overflow: visible;
+}
+
+body.is-mobile-mode .stage {
+  width: 100%;
+  height: auto;
+  min-height: 100dvh;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+  transform: none !important;
+}
+
+body.is-mobile-mode .confetti-canvas {
+  position: fixed;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* 頂部導覽列：品牌與快捷按鈕第一列、8工具橫向滑動列第二列 */
+body.is-mobile-mode .topbar {
+  position: sticky;
+  top: 0;
+  height: auto;
+  flex-wrap: wrap;
+  padding: 8px 12px 6px;
+  gap: 8px;
+}
+
+body.is-mobile-mode .brand-btn {
+  padding: 4px 10px 4px 5px;
+  gap: 7px;
+}
+
+body.is-mobile-mode .brand-logo-img { width: 30px; height: 30px; }
+body.is-mobile-mode .brand-text strong { font-size: 14px; }
+
+body.is-mobile-mode .topbar-actions {
+  margin-left: auto;
+  gap: 5px;
+}
+
+body.is-mobile-mode .live-clock,
+body.is-mobile-mode #btn-fullscreen {
+  display: none;
+}
+
+body.is-mobile-mode .util-btn {
+  height: 34px;
+  padding: 0 8px;
+  font-size: 13px;
+}
+
+body.is-mobile-mode .quick-nav {
+  order: 3;
+  flex: 0 0 100%;
+  justify-content: flex-start;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.is-mobile-mode .quick-nav::-webkit-scrollbar { display: none; }
+
+body.is-mobile-mode .workspace {
+  height: auto;
+  padding: 12px 12px 20px;
+}
+
+body.is-mobile-mode .stage-footer {
+  height: auto;
+  padding: 10px 12px;
+}
+
+/* 首頁 */
+body.is-mobile-mode .home-hero {
+  height: auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  padding: 14px;
+}
+
+body.is-mobile-mode .home-welcome-wrap {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+body.is-mobile-mode .home-full-logo { height: 48px; }
+body.is-mobile-mode .home-welcome h1 { font-size: 22px; }
+body.is-mobile-mode .home-welcome p { font-size: 13px; }
+body.is-mobile-mode .home-status-card { width: 100%; justify-content: space-between; }
+
+body.is-mobile-mode .tool-grid {
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: auto;
+  height: auto;
+  gap: 11px;
+}
+
+body.is-mobile-mode .tool-card {
+  padding: 14px 12px;
+  min-height: 158px;
+  border-radius: 20px;
+}
+
+body.is-mobile-mode .card-emoji { width: 48px; height: 48px; font-size: 28px; border-radius: 14px; }
+body.is-mobile-mode .card-body h3 { font-size: 17px; margin: 8px 0 4px; }
+body.is-mobile-mode .card-body p { font-size: 12px; line-height: 1.4; }
+body.is-mobile-mode .card-badge { top: 10px; right: 10px; font-size: 10.5px; padding: 3px 7px; }
+
+/* 通用雙欄改上下堆疊 */
+body.is-mobile-mode .panel { padding: 14px 12px; border-radius: 20px; }
+body.is-mobile-mode .split-layout { grid-template-columns: 1fr; height: auto; gap: 14px; }
+body.is-mobile-mode .full-panel { height: auto; }
+body.is-mobile-mode .scroll-list { max-height: 280px; }
+body.is-mobile-mode .btn-xl { padding: 12px 22px; font-size: 18px; }
+body.is-mobile-mode .btn-lg { padding: 10px 18px; font-size: 16px; }
+
+/* 轉盤 */
+body.is-mobile-mode .wheel-wrapper { width: min(84vw, 330px); height: min(84vw, 330px); margin: 8px auto; }
+body.is-mobile-mode #wheel-canvas { width: min(82vw, 320px); height: min(82vw, 320px); }
+body.is-mobile-mode .wheel-center-btn { width: 64px; height: 64px; font-size: 18px; border-width: 4px; }
+body.is-mobile-mode .wheel-bottom-bar { flex-wrap: wrap; gap: 10px; }
+
+/* 抽座號 */
+body.is-mobile-mode .seat-top-controls { flex-direction: column; align-items: stretch; }
+body.is-mobile-mode .seat-top-right { justify-content: space-between; }
+body.is-mobile-mode .seat-class-input { flex: 1; width: auto; }
+body.is-mobile-mode .seat-winner-card.single-mode { width: 100%; max-width: 280px; }
+body.is-mobile-mode .seat-mini-grid { max-height: 280px; }
+
+/* 快樂分組 */
+body.is-mobile-mode .group-toolbar { flex-direction: column; align-items: stretch; gap: 10px; }
+body.is-mobile-mode .group-controls-left,
+body.is-mobile-mode .group-controls-right { flex-wrap: wrap; }
+body.is-mobile-mode .group-cat-picker { flex-wrap: wrap; border-radius: 16px; padding: 6px 8px; }
+body.is-mobile-mode .group-subhint-bar { flex-direction: column; align-items: flex-start; gap: 6px; }
+body.is-mobile-mode .groups-board {
+  grid-template-columns: 1fr !important;
+  grid-template-rows: auto !important;
+  overflow: visible;
+  gap: 12px;
+}
+body.is-mobile-mode .group-title-icon { font-size: 28px !important; }
+body.is-mobile-mode .group-title-text { font-size: 23px !important; }
+body.is-mobile-mode .member-pill { font-size: 16px !important; padding: 6px 10px !important; }
+
+/* 星星集點板 */
+body.is-mobile-mode .stars-topbar { flex-direction: column; align-items: stretch; gap: 10px; }
+body.is-mobile-mode .stars-team-controls,
+body.is-mobile-mode .stars-jar-controls { flex-wrap: wrap; }
+body.is-mobile-mode .team-score-grid {
+  grid-template-columns: repeat(2, 1fr) !important;
+  gap: 12px;
+  row-gap: 28px;
+  padding-top: 26px;
+}
+body.is-mobile-mode .team-crown { font-size: 42px !important; top: -28px !important; }
+body.is-mobile-mode .team-mascot-big { font-size: 46px !important; }
+body.is-mobile-mode .team-name-big { font-size: 17px !important; }
+body.is-mobile-mode .team-pts-big { font-size: 40px !important; }
+body.is-mobile-mode .jar-stage { flex-direction: column; gap: 20px; }
+body.is-mobile-mode .jar-body { width: 240px; height: 290px; }
+body.is-mobile-mode .jar-lid { width: 164px; }
+body.is-mobile-mode .jar-neck { width: 144px; }
+body.is-mobile-mode .jar-side-panel { width: 100%; }
+
+/* 視覺計時器 */
+body.is-mobile-mode .timer-mode-row { flex-direction: column; align-items: center; gap: 10px; }
+body.is-mobile-mode .timer-activity-badge { font-size: 21px; padding: 6px 16px; }
+body.is-mobile-mode .timer-badge-icon { font-size: 26px; }
+body.is-mobile-mode .timer-visual-box,
+body.is-mobile-mode .timer-svg { width: 256px; height: 256px; }
+body.is-mobile-mode .timer-digits { font-size: 54px; }
+body.is-mobile-mode .timer-mascot { font-size: 36px; }
+body.is-mobile-mode .custom-time-inputs { gap: 4px; }
+body.is-mobile-mode .time-num-input { width: 38px; font-size: 18px; }
+
+/* 快樂投票 */
+body.is-mobile-mode .vote-header { flex-direction: column; align-items: stretch; gap: 10px; }
+body.is-mobile-mode .vote-actions { flex-wrap: wrap; }
+body.is-mobile-mode .vote-board { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+body.is-mobile-mode .vote-bar-track { width: 54px; height: 112px; }
+body.is-mobile-mode .vote-opt-title-lg { font-size: 19px; }
+body.is-mobile-mode .vote-plus-btn { height: 42px; font-size: 16px; }
+body.is-mobile-mode .vote-minus-btn { width: 36px; height: 42px; }
+body.is-mobile-mode .vote-footer { flex-direction: column; align-items: flex-start; gap: 4px; font-size: 12.5px; }
+
+/* 數概念 6 合 1 */
+body.is-mobile-mode .math-tabbar { justify-content: flex-start; overflow-x: auto; padding-bottom: 8px; }
+body.is-mobile-mode .math-seg-tabs { flex-wrap: nowrap; }
+body.is-mobile-mode .math-seg-tabs .seg-btn { padding: 7px 11px; font-size: 13.5px; }
+body.is-mobile-mode .math-sub-toolbar { gap: 8px; }
+body.is-mobile-mode .math-prompt-banner { font-size: 16px; padding: 8px 14px; border-radius: 18px; }
+body.is-mobile-mode .math-clock-layout { grid-template-columns: 1fr; }
+body.is-mobile-mode .clock-face-wrap { width: min(76vw, 280px); height: min(76vw, 280px); }
+body.is-mobile-mode .clock-digital-readout { font-size: 17px; padding: 6px 14px; }
+body.is-mobile-mode .clock-quiz-options { grid-template-columns: 1fr; }
+body.is-mobile-mode .split-formula-bar { flex-wrap: wrap; gap: 8px; }
+body.is-mobile-mode .bond-pill { min-width: 48px; height: 42px; font-size: 24px; }
+body.is-mobile-mode .bond-op { font-size: 18px; }
+body.is-mobile-mode .split-baskets-row { grid-template-columns: 1fr; }
+body.is-mobile-mode .split-drag-tip { flex-direction: row; gap: 6px; font-size: 22px; padding: 2px 0; }
+body.is-mobile-mode .split-token { width: 48px; height: 48px; font-size: 30px; }
+body.is-mobile-mode .pattern-seq-row { flex-wrap: wrap; gap: 8px; }
+body.is-mobile-mode .pattern-tile { width: 56px; height: 56px; font-size: 30px; border-radius: 14px; border-width: 3px; }
+body.is-mobile-mode .pattern-options-row { gap: 12px; }
+body.is-mobile-mode .pattern-choice-btn { width: 88px; height: 78px; font-size: 38px; border-radius: 18px; }
+body.is-mobile-mode .coin-shop-banner { flex-wrap: wrap; gap: 10px; text-align: center; }
+body.is-mobile-mode .coin-tray { min-height: 150px; }
+body.is-mobile-mode .coin-bank-bar { flex-wrap: wrap; gap: 10px; }
+body.is-mobile-mode .coin-1 { width: 48px; height: 48px; }
+body.is-mobile-mode .coin-5 { width: 54px; height: 54px; }
+body.is-mobile-mode .coin-10 { width: 62px; height: 62px; }
+body.is-mobile-mode .coin-50 { width: 70px; height: 70px; }
+body.is-mobile-mode .coin-center-feedback { position: fixed; font-size: 22px; padding: 18px 24px; width: 88vw; }
+body.is-mobile-mode .tenframe-count-banner { font-size: 22px; padding: 6px 18px; }
+body.is-mobile-mode .tenframe-boards-wrap { flex-direction: column; gap: 16px; width: 100%; }
+body.is-mobile-mode .tenframe-grid { grid-template-columns: repeat(5, minmax(46px, 16vw)); grid-template-rows: repeat(2, minmax(46px, 16vw)); }
+body.is-mobile-mode .tf-dot { width: 72%; height: 72%; }
+body.is-mobile-mode .compare-arena { grid-template-columns: 1fr; }
+body.is-mobile-mode .compare-items-grid { min-height: 100px; }
+body.is-mobile-mode .cmp-token { font-size: 34px; }
+body.is-mobile-mode .cmp-op-slot { width: 76px; height: 76px; font-size: 46px; }
+
+/* 骰子 */
+body.is-mobile-mode .big-die { width: 215px; height: 215px; border-radius: 36px; }
+body.is-mobile-mode .die-face-logo { width: 156px; height: 156px; }
+body.is-mobile-mode .die-pips { width: 148px; height: 148px; gap: 10px; }
+body.is-mobile-mode .pip { width: 34px; height: 34px; }
+body.is-mobile-mode .die-face-char { font-size: 112px; }
+body.is-mobile-mode .die-face-compound { font-size: 68px; }
+body.is-mobile-mode .dice-result-banner { font-size: 17px; padding: 10px 18px; border-radius: 20px; text-align: center; }
+
+/* 彈窗、搖鈴與提示固定置中於手機可視畫面 */
+body.is-mobile-mode .modal-backdrop,
+body.is-mobile-mode .attention-overlay {
+  position: fixed;
+  padding: 14px;
+}
+
+body.is-mobile-mode .modal-card,
+body.is-mobile-mode .modal-md,
+body.is-mobile-mode .modal-lg,
+body.is-mobile-mode .modal-celebrate-card {
+  width: 100%;
+  max-width: 100%;
+  max-height: 88dvh;
+}
+
+body.is-mobile-mode .roster-editor-grid { grid-template-columns: 1fr; }
+body.is-mobile-mode .emoji-picker-grid { grid-template-columns: repeat(6, 1fr); }
+body.is-mobile-mode .attention-card { padding: 28px 20px; }
+body.is-mobile-mode .attention-card h2 { font-size: 28px; }
+body.is-mobile-mode .attention-card p { font-size: 17px; }
+body.is-mobile-mode .toast { position: fixed; bottom: 20px; max-width: 90vw; text-align: center; }
