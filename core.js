@@ -80,7 +80,12 @@
     listeners[event].push(fn);
   }
 
-  /* ==================== 16:9 舞台自動縮放（相容 65 吋大屏非全螢幕） ==================== */
+  /* ==================== 16:9 舞台自動縮放 ＋ 手機 RWD 自動偵測 ==================== */
+  function isMobileViewport(vw, vh) {
+    // 手機直向或窄螢幕（寬度 <= 600，或直向且寬度 <= 820）自動切換為手機直向捲動模式
+    return vw <= 600 || (vw <= 820 && vh > vw);
+  }
+
   function fitStage() {
     const viewport = document.getElementById("viewport");
     const stage = document.getElementById("stage");
@@ -96,6 +101,18 @@
       document.documentElement.clientHeight || 720,
       vv ? vv.height : 99999
     );
+
+    const mobile = isMobileViewport(vw, vh);
+    document.body.classList.toggle("is-mobile-mode", mobile);
+
+    if (mobile) {
+      viewport.style.width = "";
+      viewport.style.height = "";
+      stage.style.transform = "";
+      stage.classList.remove("is-exact-fit");
+      return;
+    }
+
     viewport.style.width = `${vw}px`;
     viewport.style.height = `${vh}px`;
 
@@ -220,6 +237,9 @@
       btn.classList.toggle("active", btn.dataset.tool === toolId);
     });
     window.SoundFX.click();
+    if (document.body.classList.contains("is-mobile-mode")) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
     emit("toolChange", toolId);
   }
 
