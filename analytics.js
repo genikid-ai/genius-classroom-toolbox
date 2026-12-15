@@ -28,35 +28,6 @@
     }
   }
 
-  function getDeviceLabel() {
-    const ua = navigator.userAgent || "";
-    const sw = window.screen?.width || window.innerWidth || 0;
-    const sh = window.screen?.height || window.innerHeight || 0;
-    const dpr = window.devicePixelRatio || 1;
-    const maxLogical = Math.max(sw, sh);
-    const minLogical = Math.min(sw, sh);
-    const maxPhysical = Math.round(maxLogical * dpr);
-    const touchPoints = navigator.maxTouchPoints || 0;
-
-    const isIPad = /iPad/i.test(ua) || (navigator.platform === "MacIntel" && touchPoints > 1);
-    const isIPhone = /iPhone|iPod/i.test(ua);
-    const isAndroid = /Android/i.test(ua);
-    // Android 大屏若在瀏覽器開啟「電腦版網站」模式，UA 常顯示為 X11; Linux 且具備多點觸控
-    const isLinuxTouchBig =
-      /Linux/i.test(ua) && !/Windows|Macintosh/i.test(ua) && touchPoints > 0 && maxPhysical >= 1900;
-
-    if (isIPhone || (isAndroid && /Mobile/i.test(ua) && minLogical < 600)) {
-      return "手機";
-    }
-    if ((isAndroid && (maxLogical >= 1200 || maxPhysical >= 1900)) || isLinuxTouchBig) {
-      return "互動大屏 (Android)";
-    }
-    if (isIPad || isAndroid || /Tablet/i.test(ua)) {
-      return "平板";
-    }
-    return "電腦";
-  }
-
   // 防連點洗版節流（部分高頻動作 1.2 秒內只記一次）
   const lastSentMap = {};
   function shouldThrottle(key, ms) {
@@ -79,8 +50,6 @@
       tool,
       detail,
       sessionId: getSessionId(),
-      device: getDeviceLabel(),
-      screen: `${window.screen?.width || 0}x${window.screen?.height || 0}`,
       ts: new Date().toISOString()
     };
 
