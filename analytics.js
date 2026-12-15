@@ -29,12 +29,32 @@
   }
 
   function getDeviceLabel() {
-    const w = Math.max(window.screen?.width || 0, window.innerWidth || 0);
     const ua = navigator.userAgent || "";
-    if (/iPad|Tablet/i.test(ua)) return "平板";
-    if (/Mobile|Android/i.test(ua) && w < 900) return "手機";
-    if (w >= 1900) return "互動大屏/高解析螢幕";
-    return "電腦螢幕";
+    const sw = window.screen?.width || window.innerWidth || 0;
+    const sh = window.screen?.height || window.innerHeight || 0;
+    const dpr = window.devicePixelRatio || 1;
+    const maxLogical = Math.max(sw, sh);
+    const minLogical = Math.min(sw, sh);
+    const maxPhysical = Math.round(maxLogical * dpr);
+    const touchPoints = navigator.maxTouchPoints || 0;
+
+    const isIPad = /iPad/i.test(ua) || (navigator.platform === "MacIntel" && touchPoints > 1);
+    const isIPhone = /iPhone|iPod/i.test(ua);
+    const isAndroid = /Android/i.test(ua);
+    // Android 大屏若在瀏覽器開啟「電腦版網站」模式，UA 常顯示為 X11; Linux 且具備多點觸控
+    const isLinuxTouchBig =
+      /Linux/i.test(ua) && !/Windows|Macintosh/i.test(ua) && touchPoints > 0 && maxPhysical >= 1900;
+
+    if (isIPhone || (isAndroid && /Mobile/i.test(ua) && minLogical < 600)) {
+      return "手機";
+    }
+    if ((isAndroid && (maxLogical >= 1200 || maxPhysical >= 1900)) || isLinuxTouchBig) {
+      return "互動大屏 (Android)";
+    }
+    if (isIPad || isAndroid || /Tablet/i.test(ua)) {
+      return "平板";
+    }
+    return "電腦";
   }
 
   // 防連點洗版節流（部分高頻動作 1.2 秒內只記一次）
